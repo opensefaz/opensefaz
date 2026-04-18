@@ -1,6 +1,6 @@
 [package]
 name = "opensefaz-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["OpenSefaz Contributors"]
 license = "MIT"
@@ -8,37 +8,12 @@ repository = "https://github.com/opensefaz/opensefaz"
 homepage = "https://github.com/opensefaz/opensefaz"
 description = "SDK Rust para integração com SEFAZ e emissão de Nota Fiscal Eletrônica (NF-e)"
 readme = "../README.md"
-keywords = ["nfe", "sefaz", "fiscal", "brasil", "sdk"]
+keywords = ["brasil", "fiscal", "nfe", "sdk", "sefaz"]
 categories = ["api-bindings", "cryptography", "encoding"]
 
-[features]
-default = ["sync"]
-sync = ["reqwest/blocking"]
-async = []
-openssl-vendored = ["openssl/vendored"]
-
-[dependencies]
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-serde-xml-rs = "0.6"
-reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
-thiserror = "2.0"
-log = "0.4"
-chrono = { version = "0.4", features = ["serde"] }
-uuid = { version = "1.0", features = ["v4"] }
-base64 = "0.22"
-sha2 = "0.10"
-rsa = "0.9"
-x509-parser = "0.16"
-pem = "3.0"
-regex = "1.11"
-openssl = { version = "0.10", optional = true }
-
-[dev-dependencies]
-tokio = { version = "1.0", features = ["full"] }
-env_logger = "0.11"
-mockito = "1.5"
-tempfile = "3.14"
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [[example]]
 name = "consulta_simples"
@@ -71,3 +46,36 @@ required-features = ["async"]
 name = "tratamento_erros"
 path = "../examples/tratamento_erros.rs"
 required-features = ["async"]
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+log = "0.4"
+openssl = { version = "0.10", optional = true }
+pem = "3.0"
+regex = "1.11"
+reqwest = { version = "0.12", default-features = false, features = [
+  "blocking",
+  "json",
+  "rustls-tls"
+] }
+rsa = "0.9"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-xml-rs = "0.6"
+sha2 = "0.10"
+thiserror = "2.0"
+uuid = { version = "1.0", features = ["v4"] }
+x509-parser = "0.16"
+
+[dev-dependencies]
+env_logger = "0.11"
+mockito = "1.5"
+tempfile = "3.14"
+tokio = { version = "1.0", features = ["full"] }
+
+[features]
+default = ["sync"]
+async = []
+openssl-vendored = ["openssl/vendored"]
+sync = ["reqwest/blocking"]
