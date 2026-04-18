@@ -1,0 +1,40 @@
+[workspace]
+members = [
+    "opensefaz-rs",
+    "opensefaz-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["OpenSefaz Contributors"]
+license = "MIT"
+repository = "https://github.com/opensefaz/opensefaz"
+homepage = "https://github.com/opensefaz/opensefaz"
+readme = "README.md"
+keywords = ["nfe", "sefaz", "fiscal", "brasil", "sdk"]
+categories = ["api-bindings", "cryptography", "encoding"]
+
+[workspace.dependencies]
+opensefaz-rs = { path = "opensefaz-rs" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-xml-rs = "0.6"
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+tokio = { version = "1.0", features = ["full"] }
+thiserror = "2.0"
+anyhow = "1.0"
+log = "0.4"
+env_logger = "0.11"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.0", features = ["v4"] }
+base64 = "0.22"
+sha2 = "0.10"
+rsa = "0.9"
+x509-parser = "0.16"
+pem = "3.0"
+regex = "1.11"
+clap = { version = "4.5", features = ["derive"] }
+indicatif = "0.17"
+openssl = "0.10"

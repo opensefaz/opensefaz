@@ -1,0 +1,20 @@
+# Build output do mdBook
+book/
+
+# Arquivos temporários
+*.tmp
+*.swp
+*~
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Linux
+Thumbs.db

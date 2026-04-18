@@ -1,0 +1,50 @@
+[package]
+name = "opensefaz-rs"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "SDK Rust para integração com sistemas da SEFAZ (NF-e, NFC-e, CT-e)"
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["sync"]
+sync = ["reqwest/blocking"]
+async = []
+openssl-vendored = ["openssl/vendored"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+serde-xml-rs.workspace = true
+reqwest.workspace = true
+thiserror.workspace = true
+log.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rsa.workspace = true
+x509-parser.workspace = true
+pem.workspace = true
+regex.workspace = true
+openssl = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio.workspace = true
+env_logger.workspace = true
+mockito = "1.5"
+tempfile = "3.14"
+
+[[example]]
+name = "consulta_simples"
+path = "../examples/consulta_simples.rs"
+required-features = ["async"]
+
+[[example]]
+name = "validacao_documentos"
+path = "../examples/validacao_documentos.rs"

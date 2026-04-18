@@ -1,0 +1,69 @@
+# Rust
+/target/
+**/target/
+**/*.rs.bk
+Cargo.lock
+
+# Build output
+**/*.so
+**/*.dylib
+**/*.dll
+**/*.lib
+**/*.a
+**/*.pdb
+
+# Debug
+**/*.dSYM/
+**/*.pdb
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Certificados e chaves (NUNCA commitar)
+*.pem
+*.pfx
+*.p12
+*.key
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+certificado*
+chave*
+*.crt.key
+
+# Arquivos de ambiente
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Coverage
+*.gcno
+*.gcda
+*.gcov
+coverage/
+tarpaulin-report.html
+cobertura.xml
+
+# Test artifacts
+test-results/
+*.tmp
+*.temp
+
+# Documentation
+/docs/_build/
+/docs/build/
+
+# Examples with sensitive data
+examples/*/certificates/
+examples/*/.env
