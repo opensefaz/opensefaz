@@ -234,7 +234,6 @@ Contribuições são bem-vindas! Veja nosso [Guia de Contribuição](./CONTRIBUT
 
 Dual-licensed under:
 - MIT License ([LICENSE-MIT](LICENSE-MIT))
-- Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
 
 ## 🔗 Links Úteis
 

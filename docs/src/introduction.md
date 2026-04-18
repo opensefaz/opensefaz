@@ -147,9 +147,8 @@ Veja o [guia de contribuição](CONTRIBUTING.md) para detalhes.
 
 ## Licença
 
-Dual-licensed under:
+Licensed under:
 - MIT License
-- Apache License 2.0
 
 ---
 

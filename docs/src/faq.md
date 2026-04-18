@@ -8,7 +8,7 @@ OpenSefaz é um SDK escrito em Rust para integração com os sistemas da SEFAZ, 
 
 ### É gratuito?
 
-Sim! OpenSefaz é open-source sob as licenças MIT e Apache 2.0. Você pode usar gratuitamente em projetos comerciais.
+Sim! OpenSefaz é open-source sob a licença MIT. Você pode usar gratuitamente em projetos comerciais.
 
 ### Por que Rust?
 
@@ -308,7 +308,7 @@ Use GitHub Discussions ou Issues:
 
 ### Posso usar comercialmente?
 
-Sim! Licenças MIT e Apache 2.0 permitem uso comercial.
+Sim! A licença MIT permite uso comercial.
 
 ### Preciso abrir meu código?
 

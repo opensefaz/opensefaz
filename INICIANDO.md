@@ -37,7 +37,7 @@ opensefaz/
 - CI/CD configurado (GitHub Actions)
 - Exemplos funcionais
 - Documentação completa
-- Licenças MIT e Apache 2.0
+- Licença MIT
 
 ## 🎯 Primeiros Passos
 

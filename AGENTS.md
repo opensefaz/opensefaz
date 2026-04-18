@@ -61,7 +61,7 @@ cargo clippy -- -D warnings
 ## Key Conventions
 
 - **Rust edition**: 2024 (workspace-level)
-- **License**: MIT only (Apache removed)
+- **License**: MIT
 - **Default features**: `sync` enabled by default in opensefaz-rs
 - **Async**: Use `tokio` runtime, examples require `async` feature
 - **Error handling**: `thiserror` for custom error types, `Result<T>` alias in `error.rs`
