@@ -6,6 +6,7 @@ authors = ["OpenSefaz Contributors"]
 license = "MIT"
 repository = "https://github.com/opensefaz/opensefaz"
 homepage = "https://github.com/opensefaz/opensefaz"
+description = "SDK Rust para integração com SEFAZ e emissão de Nota Fiscal Eletrônica (NF-e)"
 readme = "../README.md"
 keywords = ["nfe", "sefaz", "fiscal", "brasil", "sdk"]
 categories = ["api-bindings", "cryptography", "encoding"]

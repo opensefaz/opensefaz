@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "opensefaz-rs",
+    "opensefaz-cli",
 ]
 resolver = "2"
 
