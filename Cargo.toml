@@ -1,7 +1,6 @@
 [workspace]
 members = [
     "opensefaz-rs",
-    "opensefaz-cli",
 ]
 resolver = "2"
 
@@ -17,7 +16,7 @@ keywords = ["nfe", "sefaz", "fiscal", "brasil", "sdk"]
 categories = ["api-bindings", "cryptography", "encoding"]
 
 [workspace.dependencies]
-opensefaz-rs = { path = "opensefaz-rs" }
+opensefaz-rs = "0.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 serde-xml-rs = "0.6"

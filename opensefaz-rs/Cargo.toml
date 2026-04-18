@@ -1,15 +1,14 @@
 [package]
 name = "opensefaz-rs"
-version.workspace = true
-edition.workspace = true
-authors.workspace = true
-license.workspace = true
-repository.workspace = true
-homepage.workspace = true
-description = "SDK Rust para integração com sistemas da SEFAZ (NF-e, NFC-e, CT-e)"
-readme.workspace = true
-keywords.workspace = true
-categories.workspace = true
+version = "0.1.0"
+edition = "2024"
+authors = ["OpenSefaz Contributors"]
+license = "MIT"
+repository = "https://github.com/opensefaz/opensefaz"
+homepage = "https://github.com/opensefaz/opensefaz"
+readme = "../README.md"
+keywords = ["nfe", "sefaz", "fiscal", "brasil", "sdk"]
+categories = ["api-bindings", "cryptography", "encoding"]
 
 [features]
 default = ["sync"]
@@ -18,25 +17,25 @@ async = []
 openssl-vendored = ["openssl/vendored"]
 
 [dependencies]
-serde.workspace = true
-serde_json.workspace = true
-serde-xml-rs.workspace = true
-reqwest.workspace = true
-thiserror.workspace = true
-log.workspace = true
-chrono.workspace = true
-uuid.workspace = true
-base64.workspace = true
-sha2.workspace = true
-rsa.workspace = true
-x509-parser.workspace = true
-pem.workspace = true
-regex.workspace = true
-openssl = { workspace = true, optional = true }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-xml-rs = "0.6"
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+thiserror = "2.0"
+log = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.0", features = ["v4"] }
+base64 = "0.22"
+sha2 = "0.10"
+rsa = "0.9"
+x509-parser = "0.16"
+pem = "3.0"
+regex = "1.11"
+openssl = { version = "0.10", optional = true }
 
 [dev-dependencies]
-tokio.workspace = true
-env_logger.workspace = true
+tokio = { version = "1.0", features = ["full"] }
+env_logger = "0.11"
 mockito = "1.5"
 tempfile = "3.14"
 
@@ -48,3 +47,26 @@ required-features = ["async"]
 [[example]]
 name = "validacao_documentos"
 path = "../examples/validacao_documentos.rs"
+required-features = ["async"]
+
+[[example]]
+name = "gerar_chave_acesso"
+path = "../examples/gerar_chave_acesso.rs"
+
+[[example]]
+name = "validar_cnpj_cpf"
+path = "../examples/validar_cnpj_cpf.rs"
+
+[[example]]
+name = "carregar_certificado"
+path = "../examples/carregar_certificado.rs"
+
+[[example]]
+name = "configuracao_basica"
+path = "../examples/configuracao_basica.rs"
+required-features = ["async"]
+
+[[example]]
+name = "tratamento_erros"
+path = "../examples/tratamento_erros.rs"
+required-features = ["async"]
