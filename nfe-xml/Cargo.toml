@@ -1,0 +1,25 @@
+[package]
+name = "nfe-xml"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "XML handling for NF-e documents"
+readme.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+nfe-core.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde-xml-rs.workspace = true
+chrono.workspace = true
+regex.workspace = true
+base64.workspace = true
+sha2.workspace = true
+rsa.workspace = true
+pem.workspace = true
+x509-parser.workspace = true

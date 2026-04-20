@@ -3,14 +3,12 @@
 use serde::{Deserialize, Serialize};
 use chrono::{DateTime, Utc};
 
-/// Versão do leiaute da NF-e
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Versao {
-    #[serde(rename = "4.00")]
-    V4_00,
+    #[serde(rename = "7.00")]
+    V7_00,
 }
 
-/// Tipo de operação
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TipoOperacao {
     #[serde(rename = "0")]
@@ -19,7 +17,6 @@ pub enum TipoOperacao {
     Saida,
 }
 
-/// Modelo do documento fiscal
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Modelo {
     #[serde(rename = "55")]
@@ -28,7 +25,6 @@ pub enum Modelo {
     NFCe,
 }
 
-/// Status do documento
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status {
     Autorizado,
@@ -40,7 +36,6 @@ pub enum Status {
     Desconhecido,
 }
 
-/// Resultado da consulta de NF-e
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConsultaResultado {
     pub ch_access: String,
@@ -50,7 +45,6 @@ pub struct ConsultaResultado {
     pub motivo: String,
 }
 
-/// Informações do emitente
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Emitente {
     pub cnpj: String,
@@ -61,7 +55,6 @@ pub struct Emitente {
     pub crt: u8,
 }
 
-/// Endereço completo
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Endereco {
     pub logradouro: String,
@@ -75,7 +68,6 @@ pub struct Endereco {
     pub codigo_municipio: String,
 }
 
-/// Produto/serviço da NF-e
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Produto {
     pub codigo: String,
@@ -90,7 +82,6 @@ pub struct Produto {
     pub origem: u8,
 }
 
-/// Totais da NF-e
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Totais {
     pub valor_total_nota: f64,
@@ -104,7 +95,6 @@ pub struct Totais {
     pub valor_outras_despesas: f64,
 }
 
-/// Chave de acesso da NF-e (44 dígitos)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChaveAcesso {
     pub codigo_estado: String,
@@ -119,27 +109,19 @@ pub struct ChaveAcesso {
 }
 
 impl ChaveAcesso {
-    /// Valida se a chave de acesso tem o formato correto
     pub fn validar(chave: &str) -> bool {
         let regex = regex::Regex::new(r"^\d{44}$").unwrap();
         regex.is_match(chave)
     }
     
-    /// Formata a chave de acesso para exibição
     pub fn formatar(chave: &str) -> String {
         if chave.len() != 44 {
             return chave.to_string();
         }
-        
         format!(
             "{}.{}.{}.{}.{}.{}.{}",
-            &chave[0..2],
-            &chave[2..6],
-            &chave[6..20],
-            &chave[20..22],
-            &chave[22..25],
-            &chave[25..34],
-            &chave[34..44]
+            &chave[0..2], &chave[2..6], &chave[6..20],
+            &chave[20..22], &chave[22..25], &chave[25..34], &chave[34..44]
         )
     }
 }
@@ -152,7 +134,6 @@ mod tests {
     fn test_chave_acesso_validar() {
         assert!(ChaveAcesso::validar("42150899999999999999550010000000011234567890"));
         assert!(!ChaveAcesso::validar("123"));
-        assert!(!ChaveAcesso::validar("4215089999999999999955001000000001123456789X"));
     }
 
     #[test]

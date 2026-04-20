@@ -2,12 +2,12 @@
 
 Este guia cobre as principais funcionalidades do OpenSefaz com exemplos práticos.
 
-## 1. Configuração Básica
+## 1. nfe-core - Configuração Básica
 
 ### Criando Configuração
 
 ```rust
-use opensefaz_rs::{Config, Ambiente};
+use nfe_core::{Config, Ambiente};
 
 // Configuração mínima
 let config = Config::new(
@@ -38,223 +38,12 @@ match config.validar() {
 }
 ```
 
-## 2. Certificado Digital
-
-### Carregando de Arquivo PEM
-
-```rust
-use opensefaz_rs::Certificado;
-
-let certificado = Certificado::from_pem_file(
-    "/caminho/certificado.pem",
-    "senha_do_certificado"
-)?;
-```
-
-### Carregando de String
-
-```rust
-let pem_str = std::fs::read_to_string("cert.pem")?;
-let certificado = Certificado::from_pem_str(&pem_str, "senha")?;
-```
-
-### Verificando Validade
-
-```rust
-// Verificar se está válido
-if certificado.esta_valido() {
-    println!("Certificado válido!");
-} else {
-    println!("Certificado expirado ou inválido!");
-}
-
-// Verificar vencimento próximo (30 dias)
-if certificado.esta_proximo_vencimento(30) {
-    println!("⚠️ Certificado vence em menos de 30 dias!");
-}
-
-// Informações do certificado
-println!("Proprietário: {}", certificado.proprietario);
-println!("Número de série: {}", certificado.numero_serie);
-println!("Válido até: {:?}", certificado.validade_fim);
-```
-
-### Boas Práticas com Senhas
-
-```rust
-// ❌ NÃO faça isso:
-let certificado = Certificado::from_pem_file("cert.pem", "senha123");
-
-// ✅ Faça isso:
-let senha = std::env::var("CERT_SENHA")
-    .expect("CERT_SENHA deve estar definida");
-let certificado = Certificado::from_pem_file("cert.pem", &senha)?;
-```
-
-## 3. Criando Cliente NF-e
-
-### Cliente Básico
-
-```rust
-use opensefaz_rs::{Config, NfeClient, Certificado, Ambiente};
-
-let config = Config::new(
-    "99999999999999".to_string(),
-    "SP".to_string(),
-    Ambiente::Homologacao,
-);
-
-let certificado = Certificado::from_pem_file("cert.pem", "senha")?;
-
-let client = NfeClient::new(config, certificado)?;
-
-println!("✅ Cliente criado com sucesso!");
-```
-
-### Cliente com Tratamento de Erro
-
-```rust
-match NfeClient::new(config, certificado) {
-    Ok(client) => {
-        println!("Cliente criado!");
-        // Usar client...
-    }
-    Err(e) => {
-        eprintln!("Erro ao criar cliente: {}", e);
-        // Tratar erro...
-    }
-}
-```
-
-## 4. Consultando NF-e
-
-### Consulta por Chave de Acesso
-
-```rust
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let config = Config::new(
-        "99999999999999".to_string(),
-        "SP".to_string(),
-        Ambiente::Homologacao,
-    );
-    
-    let certificado = Certificado::from_pem_file("cert.pem", "senha")?;
-    let client = NfeClient::new(config, certificado)?;
-    
-    let chave = "42150899999999999999550010000000011234567890";
-    let resultado = client.consultar_por_chave(chave).await?;
-    
-    println!("Status: {:?}", resultado.status);
-    println!("Protocolo: {:?}", resultado.protocolo);
-    println!("Motivo: {}", resultado.motivo);
-    
-    if let Some(data) = resultado.data_autorizacao {
-        println!("Autorizada em: {}", data);
-    }
-    
-    Ok(())
-}
-```
-
-### Tratando Diferentes Status
-
-```rust
-use opensefaz_rs::types::Status;
-
-match resultado.status {
-    Status::Autorizado => {
-        println!("✅ NF-e autorizada");
-        println!("Protocolo: {}", resultado.protocolo.unwrap());
-    }
-    Status::Cancelado => {
-        println!("❌ NF-e cancelada");
-    }
-    Status::Denegado => {
-        println!("🚫 NF-e denegada");
-    }
-    Status::Rejeitado => {
-        println!("⚠️ NF-e rejeitada: {}", resultado.motivo);
-    }
-    Status::EmProcessamento => {
-        println!("⏳ NF-e em processamento");
-    }
-    Status::Desconhecido => {
-        println("❓ Status desconhecido");
-    }
-}
-```
-
-### Validação de Chave Antes da Consulta
-
-```rust
-use opensefaz_rs::types::ChaveAcesso;
-
-let chave = "42150899999999999999550010000000011234567890";
-
-if !ChaveAcesso::validar(chave) {
-    eprintln!("Chave de acesso inválida!");
-    return;
-}
-
-if !ChaveAcesso::validar(chave) {
-    eprintln!("Chave deve ter 44 dígitos!");
-    return;
-}
-
-println!("Chave formatada: {}", ChaveAcesso::formatar(chave));
-```
-
-## 5. Status do Serviço
-
-### Verificar se SEFAZ está Online
-
-```rust
-match client.consultar_status_servico().await {
-    Ok(online) => {
-        if online {
-            println!("✅ SEFAZ online");
-        } else {
-            println!("❌ SEFAZ offline");
-        }
-    }
-    Err(e) => {
-        eprintln!("Erro ao consultar status: {}", e);
-    }
-}
-```
-
-### Retry Automático
-
-```rust
-let mut tentativas = 0;
-let max_tentativas = 3;
-
-while tentativas < max_tentativas {
-    match client.consultar_status_servico().await {
-        Ok(online) if online => {
-            println!("✅ SEFAZ online");
-            break;
-        }
-        Ok(_) => {
-            tentativas += 1;
-            println!("⏳ Tentativa {} de {}", tentativas, max_tentativas);
-            tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
-        }
-        Err(e) => {
-            eprintln!("Erro: {}", e);
-            break;
-        }
-    }
-}
-```
-
-## 6. Validações
+## 2. nfe-core - Validações
 
 ### Validar CNPJ
 
 ```rust
-use opensefaz_rs::utils;
+use nfe_core::utils;
 
 let cnpj = "12345678000195";
 
@@ -280,9 +69,9 @@ if utils::validar_cpf(cpf) {
 ### Validar Chave de Acesso
 
 ```rust
-use opensefaz_rs::types::ChaveAcesso;
+use nfe_core::types::ChaveAcesso;
 
-let chave = "42150899999999999999550010000000011234567890";
+let chave = "42150899999999550010000000011234567890";
 
 if ChaveAcesso::validar(chave) {
     println!("✅ Chave válida");
@@ -295,21 +84,21 @@ if ChaveAcesso::validar(chave) {
 ### Calcular Dígito Verificador
 
 ```rust
-use opensefaz_rs::utils;
+use nfe_core::utils;
 
-let chave_sem_dv = "4215089999999999999955001000000001123456789";
+let chave_sem_dv = "4215089999999955001000000001123456789";
 let dv = utils::calcular_digito_verificador(chave_sem_dv);
 
 println!("DV calculado: {}", dv);
 println!("Chave completa: {}{}", chave_sem_dv, dv);
 ```
 
-## 7. Formatação de Documentos
+## 3. nfe-core - Formatação
 
 ### Formatar CNPJ
 
 ```rust
-use opensefaz_rs::utils;
+use nfe_core::utils;
 
 let cnpj = "12345678000195";
 println!("{}", utils::formatar_cnpj(cnpj));
@@ -332,78 +121,232 @@ println!("{}", utils::formatar_cep(cep));
 // Saída: 01310-100
 ```
 
-## 8. Validação e Assinatura de XML
+## 4. nfe-transport - Certificado Digital
+
+### Carregando Certificado
+
+```rust
+use nfe_transport::TransportCertificate;
+
+let certificado = TransportCertificate::from_pem_file(
+    "/caminho/certificado.pem",
+    "senha_do_certificado"
+)?;
+```
+
+### Carregando de String
+
+```rust
+let pem_str = std::fs::read_to_string("cert.pem")?;
+let certificado = TransportCertificate::from_pem(&pem_str, private_key_pem, "senha")?;
+```
+
+### Verificando Validade
+
+```rust
+// Verificar se está válido
+if certificado.is_valid() {
+    println!("Certificado válido!");
+} else {
+    println!("Certificado expirado ou inválido!");
+}
+
+// Verificar vencimento próximo (30 dias)
+if certificado.is_expiring_soon(30) {
+    println!("⚠️ Certificado vence em menos de 30 dias!");
+}
+
+// Informações do certificado
+println!("Número de série: {}", certificado.serial_number());
+println!("Subject: {}", certificado.subject());
+println!("Validade: {} até {}", certificado.validity_start(), certificado.validity_end());
+```
+
+## 5. nfe-transport - Cliente NF-e
+
+### Cliente Básico
+
+```rust
+use nfe_core::{Config, Ambiente};
+use nfe_transport::{NfeClient, TransportCertificate};
+
+let config = Config::new(
+    "99999999999999".to_string(),
+    "SP".to_string(),
+    Ambiente::Homologacao,
+);
+
+let certificado = TransportCertificate::from_pem_file("cert.pem", "senha")?;
+let client = NfeClient::new(config, certificado)?;
+
+println!("✅ Cliente criado com sucesso!");
+```
+
+### Cliente com Tratamento de Erro
+
+```rust
+match NfeClient::new(config, certificado) {
+    Ok(client) => {
+        println!("Cliente criado!");
+    }
+    Err(e) => {
+        eprintln!("Erro ao criar cliente: {}", e);
+    }
+}
+```
+
+## 6. nfe-transport - Consultando NF-e
+
+### Consulta por Chave de Acesso
+
+```rust
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = Config::new(
+        "99999999999999".to_string(),
+        "SP".to_string(),
+        Ambiente::Homologacao,
+    );
+
+    let certificado = TransportCertificate::from_pem_file("cert.pem", "senha")?;
+    let client = NfeClient::new(config, certificado)?;
+
+    let chave = "42150899999999550010000000011234567890";
+    let resultado = client.consultar_por_chave(chave).await?;
+
+    println!("Status: {:?}", resultado.status);
+    println!("Protocolo: {:?}", resultado.protocolo);
+    println!("Motivo: {}", resultado.motivo);
+
+    Ok(())
+}
+```
+
+### Tratando Diferentes Status
+
+```rust
+use nfe_core::types::Status;
+
+match resultado.status {
+    Status::Autorizado => {
+        println!("✅ NF-e autorizada");
+        if let Some(protocolo) = resultado.protocolo {
+            println!("Protocolo: {}", protocolo);
+        }
+    }
+    Status::Cancelado => {
+        println!("❌ NF-e cancelada");
+    }
+    Status::Denegado => {
+        println!("🚫 NF-e denegada");
+    }
+    Status::Rejeitado => {
+        println!("⚠️ NF-e rejeitada: {}", resultado.motivo);
+    }
+    Status::EmProcessamento => {
+        println!("⏳ NF-e em processamento");
+    }
+    Status::Desconhecido => {
+        println!("❓ Status desconhecido");
+    }
+}
+```
+
+## 7. nfe-transport - Status do Serviço
+
+### Verificar se SEFAZ está Online
+
+```rust
+match client.consultar_status_servico().await {
+    Ok(online) => {
+        if online {
+            println!("✅ SEFAZ online");
+        } else {
+            println!("❌ SEFAZ offline");
+        }
+    }
+    Err(e) => {
+        eprintln!("Erro ao consultar status: {}", e);
+    }
+}
+```
+
+## 8. nfe-xml - Validação de XML
 
 ### Validar XML
 
 ```rust
-let xml = std::fs::read_to_string("nfe.xml")?;
+use nfe_xml::validate::XmlValidator;
 
-match client.validar_xml(&xml) {
+let xml = std::fs::read_to_string("nfe.xml")?;
+let validator = XmlValidator::new();
+
+match validator.validate_nfe(&xml) {
     Ok(_) => println!("✅ XML válido"),
     Err(e) => eprintln!("❌ XML inválido: {}", e),
 }
 ```
 
-### Assinar XML (Futuro)
+### Extrair Chave de Acesso do XML
 
 ```rust
-// Em implementação...
-let xml_assinado = client.assinar_xml(&xml)?;
-std::fs::write("nfe-assinada.xml", xml_assinado)?;
+use nfe_xml::validate::XmlValidator;
+
+let validator = XmlValidator::new();
+let chave = validator.extract_chave_acesso(&xml)?;
+println!("Chave: {}", nfe_core::types::ChaveAcesso::formatar(&chave));
 ```
 
-## 9. Compartilhamento entre Threads
-
-### Usando Arc
+### Verificar Status da NF-e
 
 ```rust
-use std::sync::Arc;
-use tokio::task;
+let validator = XmlValidator::new();
 
-let client = Arc::new(NfeClient::new(config, certificado)?);
-
-// Clonar para usar em múltiplas tasks
-let client1 = Arc::clone(&client);
-let client2 = Arc::clone(&client);
-
-// Executar em paralelo
-let task1 = task::spawn(async move {
-    client1.consultar_por_chave("chave1").await
-});
-
-let task2 = task::spawn(async move {
-    client2.consultar_por_chave("chave2").await
-});
-
-let (resultado1, resultado2) = tokio::join!(task1, task2);
-```
-
-## 10. Consultas em Lote
-
-### Consultas Paralelas
-
-```rust
-use futures::future::join_all;
-
-let chaves = vec![
-    "42150899999999999999550010000000011234567890",
-    "42150899999999999999550010000000011234567891",
-    "42150899999999999999550010000000011234567892",
-];
-
-let futures = chaves.iter().map(|chave| {
-    client.consultar_por_chave(chave)
-});
-
-let resultados = join_all(futures).await;
-
-for (chave, resultado) in chaves.iter().zip(resultados) {
-    match resultado {
-        Ok(r) => println!("{}: {:?}", chave, r.status),
-        Err(e) => println!("{}: Erro - {}", chave, e),
-    }
+if validator.is_processed_nfe(&xml) {
+    println!("NF-e já foi autorizada");
 }
+
+if validator.is_cancelled(&xml) {
+    println!("NF-e foi cancelada");
+}
+
+if validator.is_denied(&xml) {
+    println!("NF-e foi denegada");
+}
+```
+
+## 9. nfe-xml - Parse de XML
+
+### Parse Básico
+
+```rust
+use nfe_xml::parse;
+
+let nfe: parse::NFe = parse::parse_nfe_xml(&xml)?;
+println!("Emitente: {}", nfe.inf_nfe.emit.x_nome);
+```
+
+## 10. nfe-cli - Uso da CLI
+
+```bash
+# Ver ajuda
+nfe --help
+
+# Consultar NF-e
+nfe --certificado ./cert.pem --senha 123456 --cnpj 99999999999999 \
+  consultar 42150899999999550010000000011234567890
+
+# Status do serviço
+nfe --certificado ./cert.pem --senha 123456 --cnpj 99999999999999 status
+
+# Validar XML
+nfe validar nfe.xml
+
+# Gerar chave de acesso
+nfe gerar-chave --estado 42 --cnpj 99999999999999
+
+# Formatar documentos
+nfe formatar 12345678000195 --tipo cnpj
 ```
 
 ## 11. Logging
@@ -411,10 +354,6 @@ for (chave, resultado) in chaves.iter().zip(resultados) {
 ### Configurando Logs
 
 ```rust
-// No início do main
-env_logger::init();
-
-// Ou com configuração customizada
 env_logger::Builder::from_env(
     env_logger::Env::default().default_filter_or("info")
 ).init();
@@ -423,27 +362,16 @@ env_logger::Builder::from_env(
 ### Níveis de Log
 
 ```bash
-# Set via environment
 RUST_LOG=debug cargo run
-RUST_LOG=opensefaz_rs=trace cargo run
 RUST_LOG=info cargo run
 ```
 
-### Logs no Código
-
-```rust
-log::info!("Consultando NF-e: {}", chave);
-log::debug!("Configuração: {:?}", config);
-log::warn!("Certificado próximo do vencimento");
-log::error!("Erro na consulta: {}", e);
-```
-
-## 12. Tratamento Avançado de Erros
+## 12. Tratamento de Erros
 
 ### Match em Erros
 
 ```rust
-use opensefaz_rs::Error;
+use nfe_core::error::Error;
 
 match client.consultar_por_chave(chave).await {
     Ok(resultado) => {
@@ -458,26 +386,9 @@ match client.consultar_por_chave(chave).await {
     Err(Error::Certificado(msg)) => {
         eprintln!("Erro no certificado: {}", msg);
     }
-    Err(Error::Comunicacao(e)) => {
-        eprintln!("Erro de rede: {}", e);
-    }
     Err(e) => {
-        eprintln!("Erro desconhecido: {}", e);
+        eprintln!("Erro: {}", e);
     }
-}
-```
-
-### Convertendo para Box Error
-
-```rust
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let config = Config::new(...);
-    let certificado = Certificado::from_pem_file(...)?;
-    let client = NfeClient::new(config, certificado)?;
-    
-    let resultado = client.consultar_por_chave(chave).await?;
-    
-    Ok(())
 }
 ```
 

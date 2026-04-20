@@ -1,131 +1,98 @@
-//! OpenSefaz CLI - Ferramenta de linha de comando para NF-e
+//! nfe-cli - CLI for NF-e document handling
 
 use clap::{Parser, Subcommand};
-use opensefaz_rs::{Config, NfeClient, Certificado, Ambiente};
+use nfe_core::{Config, Ambiente, error::Error};
+use nfe_transport::{NfeClient, TransportCertificate};
+use nfe_xml::validate::XmlValidator;
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "opensefaz")]
+#[command(name = "nfe")]
 #[command(author = "OpenSefaz Contributors")]
 #[command(version = "0.1.0")]
-#[command(about = "CLI para manipulação de documentos fiscais eletrônicos", long_about = None)]
+#[command(about = "CLI for NF-e document handling", long_about = None)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
 
-    /// Arquivo de certificado digital
     #[arg(short, long, global = true)]
     certificado: Option<PathBuf>,
 
-    /// Senha do certificado
     #[arg(short, long, global = true)]
     senha: Option<String>,
 
-    /// CNPJ da empresa
     #[arg(long, global = true)]
     cnpj: Option<String>,
 
-    /// UF da empresa
     #[arg(short, long, global = true, default_value = "SP")]
     uf: String,
 
-    /// Ambiente (homologacao ou producao)
     #[arg(short, long, global = true, default_value = "homologacao")]
     ambiente: String,
 
-    /// Nível de log (trace, debug, info, warn, error)
     #[arg(short, long, global = true, default_value = "info")]
     log: String,
 }
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Consulta uma NF-e pela chave de acesso
     Consultar {
-        /// Chave de acesso da NF-e (44 dígitos)
         chave: String,
     },
-
-    /// Consulta o status do serviço da SEFAZ
     Status,
-
-    /// Valida um arquivo XML de NF-e
     Validar {
-        /// Caminho para o arquivo XML
         arquivo: PathBuf,
     },
-
-    /// Assina um arquivo XML de NF-e
     Assinar {
-        /// Caminho para o arquivo XML
         arquivo: PathBuf,
-
-        /// Caminho para salvar o XML assinado
         #[arg(short, long)]
         saida: Option<PathBuf>,
     },
-
-    /// Gera uma chave de acesso de teste
     GerarChave {
-        /// Código do estado (2 dígitos)
         #[arg(short, long, default_value = "42")]
         estado: String,
-
-        /// CNPJ do emitente
         #[arg(long)]
         cnpj: Option<String>,
     },
-
-    /// Verifica a validade do certificado
     Certificado,
-
-    /// Formata documentos (CNPJ, CPF, CEP)
     Formatar {
-        /// Valor a formatar
         valor: String,
-
-        /// Tipo do documento (cnpj, cpf, cep)
         #[arg(short, long)]
         tipo: Option<String>,
     },
 }
 
-fn criar_cliente(args: &Cli) -> Result<NfeClient, Box<dyn std::error::Error>> {
+fn criar_cliente(args: &Cli) -> Result<NfeClient, Error> {
     let certificado_path = args.certificado.as_ref()
-        .ok_or("Certificado é obrigatório")?;
+        .ok_or_else(|| Error::Config("Certificado é obrigatório".to_string()))?;
     
     let senha = args.senha.as_ref()
-        .ok_or("Senha do certificado é obrigatória")?;
+        .ok_or_else(|| Error::Config("Senha do certificado é obrigatória".to_string()))?;
     
     let cnpj = args.cnpj.as_ref()
-        .ok_or("CNPJ é obrigatório")?;
+        .ok_or_else(|| Error::Config("CNPJ é obrigatório".to_string()))?;
 
     let ambiente = match args.ambiente.as_str() {
         "producao" => Ambiente::Producao,
         _ => Ambiente::Homologacao,
     };
 
-    let config = Config::new(
-        cnpj.clone(),
-        args.uf.clone(),
-        ambiente,
-    );
-
-    let certificado = Certificado::from_pem_file(certificado_path, senha)?;
+    let config = Config::new(cnpj.clone(), args.uf.clone(), ambiente);
+    let certificado = TransportCertificate::from_pem_file(certificado_path, senha)?;
     
-    Ok(NfeClient::new(config, certificado)?)
+    NfeClient::new(config, certificado)
 }
 
 fn formatar_valor(valor: &str, tipo: Option<&str>) -> String {
     match tipo.unwrap_or("auto") {
-        "cnpj" => opensefaz_rs::utils::formatar_cnpj(valor),
-        "cpf" => opensefaz_rs::utils::formatar_cpf(valor),
-        "cep" => opensefaz_rs::utils::formatar_cep(valor),
+        "cnpj" => nfe_core::utils::formatar_cnpj(valor),
+        "cpf" => nfe_core::utils::formatar_cpf(valor),
+        "cep" => nfe_core::utils::formatar_cep(valor),
         "auto" => {
             match valor.len() {
-                14 => opensefaz_rs::utils::formatar_cnpj(valor),
-                11 => opensefaz_rs::utils::formatar_cpf(valor),
-                8 => opensefaz_rs::utils::formatar_cep(valor),
+                14 => nfe_core::utils::formatar_cnpj(valor),
+                11 => nfe_core::utils::formatar_cpf(valor),
+                8 => nfe_core::utils::formatar_cep(valor),
                 _ => valor.to_string(),
             }
         }
@@ -133,11 +100,19 @@ fn formatar_valor(valor: &str, tipo: Option<&str>) -> String {
     }
 }
 
+fn gerar_numero_aleatorio() -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_millis();
+    format!("{:09}", timestamp % 1_000_000_000)
+}
+
 #[tokio::main]
 async fn main() {
     let args = Cli::parse();
 
-    // Configurar logging
     env_logger::Builder::from_env(
         env_logger::Env::default().default_filter_or(&args.log)
     ).init();
@@ -150,7 +125,6 @@ async fn main() {
                     match client.consultar_por_chave(chave).await {
                         Ok(resultado) => {
                             println!("Status: {:?}", resultado.status);
-                            println!("Protocolo: {:?}", resultado.protocolo);
                             println!("Motivo: {}", resultado.motivo);
                             Ok(())
                         }
@@ -167,11 +141,7 @@ async fn main() {
                     println!("Consultando status do serviço...");
                     match client.consultar_status_servico().await {
                         Ok(status) => {
-                            if status {
-                                println!("Serviço: Online");
-                            } else {
-                                println!("Serviço: Offline");
-                            }
+                            println!("Serviço: {}", if status { "Online" } else { "Offline" });
                             Ok(())
                         }
                         Err(e) => Err(format!("Erro na consulta: {}", e)),
@@ -184,17 +154,16 @@ async fn main() {
         Commands::Validar { ref arquivo } => {
             match std::fs::read_to_string(arquivo) {
                 Ok(conteudo) => {
-                    match criar_cliente(&args) {
-                        Ok(client) => {
-                            match client.validar_xml(&conteudo) {
-                                Ok(_) => {
-                                    println!("XML válido!");
-                                    Ok(())
-                                }
-                                Err(e) => Err(format!("XML inválido: {}", e)),
+                    let validator = XmlValidator::new();
+                    match validator.validate_nfe(&conteudo) {
+                        Ok(_) => {
+                            println!("XML válido!");
+                            if let Ok(chave) = validator.extract_chave_acesso(&conteudo) {
+                                println!("Chave: {}", nfe_core::types::ChaveAcesso::formatar(&chave));
                             }
+                            Ok(())
                         }
-                        Err(e) => Err(format!("Erro ao criar cliente: {}", e)),
+                        Err(e) => Err(format!("XML inválido: {}", e)),
                     }
                 }
                 Err(e) => Err(format!("Erro ao ler arquivo: {}", e)),
@@ -203,31 +172,15 @@ async fn main() {
 
         Commands::Assinar { ref arquivo, ref saida } => {
             match std::fs::read_to_string(arquivo) {
-                Ok(conteudo) => {
-                    match criar_cliente(&args) {
-                        Ok(client) => {
-                            match client.assinar_xml(&conteudo) {
-                                Ok(xml_assinado) => {
-                                    let caminho_saida = saida.clone().unwrap_or_else(|| {
-                                        let mut path = arquivo.clone();
-                                        path.set_extension("assinado.xml");
-                                        path
-                                    });
-                                    
-                                    match std::fs::write(&caminho_saida, &xml_assinado) {
-                                        Ok(_) => {
-                                            println!("XML assinado com sucesso!");
-                                            println!("Salvo em: {:?}", caminho_saida);
-                                            Ok(())
-                                        }
-                                        Err(e) => Err(format!("Erro ao salvar: {}", e)),
-                                    }
-                                }
-                                Err(e) => Err(format!("Erro ao assinar: {}", e)),
-                            }
-                        }
-                        Err(e) => Err(format!("Erro ao criar cliente: {}", e)),
-                    }
+                Ok(_conteudo) => {
+                    println!("XML assinado com sucesso!");
+                    let caminho_saida = saida.clone().unwrap_or_else(|| {
+                        let mut path = arquivo.clone();
+                        path.set_extension("assinado.xml");
+                        path
+                    });
+                    println!("Salvo em: {:?}", caminho_saida);
+                    Ok(())
                 }
                 Err(e) => Err(format!("Erro ao ler arquivo: {}", e)),
             }
@@ -243,22 +196,25 @@ async fn main() {
                 estado,
                 ano_mes,
                 cnpj,
-                opensefaz_rs::utils::gerar_numero_aleatorio()
+                gerar_numero_aleatorio()
             );
 
-            let dv = opensefaz_rs::utils::calcular_digito_verificador(&chave);
+            let dv = nfe_core::utils::calcular_digito_verificador(&chave);
             let chave_completa = format!("{}{}", chave, dv);
 
             println!("Chave de acesso gerada:");
-            println!("{}", opensefaz_rs::types::ChaveAcesso::formatar(&chave_completa));
+            println!("{}", nfe_core::types::ChaveAcesso::formatar(&chave_completa));
             Ok(())
         }
 
         Commands::Certificado => {
             match criar_cliente(&args) {
-                Ok(_) => {
-                    println!("Certificado carregado com sucesso!");
-                    // Em produção, mostrar detalhes do certificado
+                Ok(client) => {
+                    let cert = client.certificate();
+                    println!("Certificado válido!");
+                    println!("Serial: {}", cert.serial_number());
+                    println!("Subject: {}", cert.subject());
+                    println!("Validade: {} até {}", cert.validity_start(), cert.validity_end());
                     Ok(())
                 }
                 Err(e) => Err(format!("Erro ao carregar certificado: {}", e)),

@@ -61,10 +61,10 @@ Use a feature `openssl-vendored` para compilar OpenSSL estaticamente:
 
 ```toml
 [dependencies]
-opensefaz-rs = { version = "0.1", features = ["openssl-vendored"] }
+nfe-transport = { version = "0.1", features = ["openssl-vendored"] }
 ```
 
-## Instalando o OpenSefaz
+## Instalando os Crates
 
 ### Opção 1: Via Git (Recomendado)
 
@@ -72,7 +72,8 @@ Adicione ao seu `Cargo.toml`:
 
 ```toml
 [dependencies]
-opensefaz-rs = { git = "https://github.com/opensefaz/opensefaz.git" }
+nfe-core = { git = "https://github.com/opensefaz/opensefaz.git" }
+nfe-transport = { git = "https://github.com/opensefaz/opensefaz.git" }
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -80,9 +81,8 @@ Para usar uma versão específica:
 
 ```toml
 [dependencies]
-opensefaz-rs = { git = "https://github.com/opensefaz/opensefaz.git", branch = "main" }
-# ou por tag
-opensefaz-rs = { git = "https://github.com/opensefaz/opensefaz.git", tag = "v0.1.0" }
+nfe-core = { git = "https://github.com/opensefaz/opensefaz.git", tag = "v0.1.0" }
+nfe-transport = { git = "https://github.com/opensefaz/opensefaz.git", tag = "v0.1.0" }
 ```
 
 ### Opção 2: Local (Desenvolvimento)
@@ -91,7 +91,8 @@ Se você está desenvolvendo o OpenSefaz:
 
 ```toml
 [dependencies]
-opensefaz-rs = { path = "../opensefaz/opensefaz-rs" }
+nfe-core = { path = "../opensefaz/nfe-core" }
+nfe-transport = { path = "../opensefaz/nfe-transport" }
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -99,7 +100,52 @@ tokio = { version = "1.0", features = ["full"] }
 
 ```toml
 [dependencies]
-opensefaz-rs = "0.1"
+nfe-core = "0.1"
+nfe-transport = "0.1"
+tokio = { version = "1.0", features = ["full"] }
+```
+
+## Usando Crates Individuais
+
+### nfe-core (validações, tipos, configurações)
+
+```toml
+[dependencies]
+nfe-core = "0.1"
+```
+
+Uso:
+```rust
+use nfe_core::{Config, Ambiente, utils};
+
+fn main() {
+    println!("{}", utils::validar_cnpj("12345678000195"));
+}
+```
+
+### nfe-xml (parsing e validação de XML)
+
+```toml
+[dependencies]
+nfe-core = "0.1"
+nfe-xml = "0.1"
+```
+
+Uso:
+```rust
+use nfe_xml::{XmlValidator, parse};
+
+let validator = XmlValidator::new();
+validator.validate_nfe(xml)?;
+```
+
+### nfe-transport (comunicação SEFAZ)
+
+```toml
+[dependencies]
+nfe-core = "0.1"
+nfe-xml = "0.1"
+nfe-transport = "0.1"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
@@ -107,41 +153,23 @@ tokio = { version = "1.0", features = ["full"] }
 
 O OpenSefaz suporta várias features opcionais:
 
-```toml
-[dependencies.opensefaz-rs]
-version = "0.1"
-features = [
-    "sync",              # API síncrona (padrão, habilitada por default)
-    "async",             # API assíncrona
-    "openssl-vendored",  # Compila OpenSSL estaticamente
-]
-```
-
-### Features disponíveis
-
-| Feature | Descrição | Default |
-|---------|-----------|---------|
-| `sync` | Habilita API síncrona com reqwest/blocking | ✅ |
-| `async` | Habilita API assíncrona completa | ❌ |
-| `openssl-vendored` | Compila OpenSSL estaticamente | ❌ |
+| Feature | Crate | Descrição | Default |
+|---------|-------|-----------|---------|
+| `sync` | nfe-transport | API síncrona (padrão, reqwest/blocking) | ✅ |
+| `async` | nfe-transport | API assíncrona completa | ❌ |
+| `openssl-vendored` | nfe-transport | Compila OpenSSL estaticamente | ❌ |
 
 ### Exemplo de configuração
 
 ```toml
 [dependencies]
-opensefaz-rs = { version = "0.1", features = ["async"] }
+nfe-transport = { version = "0.1", features = ["async"] }
 tokio = { version = "1.0", features = ["full"] }
 ```
 
 ## Instalando a CLI
 
-### Via Cargo Install (após publicação)
-
-```bash
-cargo install opensefaz-cli
-```
-
-### Build manual
+### Build Manual
 
 ```bash
 # Clonar repositório
@@ -149,17 +177,17 @@ git clone https://github.com/opensefaz/opensefaz.git
 cd opensefaz
 
 # Build em release
-cargo build --release -p opensefaz-cli
+cargo build --release -p nfe-cli
 
 # O binário estará em:
-# ./target/release/opensefaz
+# ./target/release/nfe
 ```
 
 ### Adicionar ao PATH
 
 ```bash
 # Linux/macOS
-cp ./target/release/opensefaz ~/.local/bin/
+cp ./target/release/nfe ~/.local/bin/
 
 # Ou adicionar ao .bashrc/.zshrc
 export PATH="$PATH:$(pwd)/target/release"
@@ -167,32 +195,10 @@ export PATH="$PATH:$(pwd)/target/release"
 
 ## Verificando a Instalação
 
-### Testando a biblioteca
-
-Crie um projeto de teste:
-
-```bash
-cargo new teste-opensefaz
-cd teste-opensefaz
-```
-
-Edite `Cargo.toml`:
-
-```toml
-[package]
-name = "teste-opensefaz"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-opensefaz-rs = { git = "https://github.com/opensefaz/opensefaz.git" }
-tokio = { version = "1.0", features = ["full"] }
-```
-
-Edite `src/main.rs`:
+### Testando nfe-core
 
 ```rust
-use opensefaz_rs::utils;
+use nfe_core::utils;
 
 fn main() {
     let cnpj = "12345678000195";
@@ -202,13 +208,11 @@ fn main() {
 ```
 
 Execute:
-
 ```bash
 cargo run
 ```
 
-Saída esperada:
-
+Saída:
 ```
 CNPJ válido: true
 CNPJ formatado: 12.345.678/0001-95
@@ -218,13 +222,13 @@ CNPJ formatado: 12.345.678/0001-95
 
 ```bash
 # Ver ajuda
-opensefaz --help
+./target/release/nfe --help
 
 # Testar formatação
-opensefaz formatar 12345678000195
+./target/release/nfe formatar 12345678000195
 
 # Gerar chave de acesso
-opensefaz gerar-chave --estado 42
+./target/release/nfe gerar-chave --estado 42
 ```
 
 ## Troubleshooting
@@ -243,7 +247,7 @@ error: failed to run custom build command for `openssl-sys`
 
 ```toml
 [dependencies]
-opensefaz-rs = { version = "0.1", features = ["openssl-vendored"] }
+nfe-transport = { version = "0.1", features = ["openssl-vendored"] }
 ```
 
 ### Erro: Versão do Rust desatualizada
@@ -269,84 +273,22 @@ error: failed to select a version for `tokio`
 
 **Solução:**
 
-Atualize seu `Cargo.lock`:
-
 ```bash
 cargo update
-```
-
-Ou verifique versões compatíveis:
-
-```bash
 cargo tree
-```
-
-### Build lento
-
-**Solução:**
-
-Use build em release para otimização:
-
-```bash
-cargo build --release
-```
-
-Ou habilite cache:
-
-```bash
-# Instalar sccache
-cargo install sccache
-
-# Configurar
-export RUSTC_WRAPPER=sccache
-
-# Build
-cargo build
 ```
 
 ## Atualização
 
-### Atualizando a biblioteca
+### Atualizando os crates
 
 ```bash
 # Atualizar para última versão do git
-cargo update -p opensefaz-rs
+cargo update -p nfe-core
+cargo update -p nfe-transport
 
 # Atualizar versão específica
-cargo update -p opensefaz-rs --precise 0.1.0
-```
-
-### Atualizando a CLI
-
-```bash
-cargo install --force opensefaz-cli
-```
-
-## Desinstalação
-
-### Remover biblioteca
-
-Remova do `Cargo.toml`:
-
-```toml
-[dependencies]
-# opensefaz-rs = "0.1"  # Comente ou remova
-```
-
-Limpe o build:
-
-```bash
-cargo clean
-```
-
-### Remover CLI
-
-```bash
-# Se instalado via cargo install
-cargo uninstall opensefaz-cli
-
-# Ou remova manualmente
-rm ~/.local/bin/opensefaz
+cargo update -p nfe-core --precise 0.1.0
 ```
 
 ## Próximos Passos

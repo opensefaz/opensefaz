@@ -4,68 +4,92 @@ Este guia rápido vai te ajudar a começar com o OpenSefaz!
 
 ## ✅ O que você tem agora
 
-### Estrutura do Projeto
+### Estrutura do Projeto (Workspace Modular)
+
 ```
 opensefaz/
-├── opensefaz-rs/       # SDK principal
-├── opensefaz-cli/      # Interface de linha de comando
-├── examples/           # Exemplos de uso
+├── nfe-core/           # Core: tipos, erros, config, validações
+├── nfe-xml/           # XML: parse, validação, assinatura
+├── nfe-transport/     # Transport: cliente HTTP, SOAP, SEFAZ
+├── nfe-cli/           # CLI: interface de linha de comando
+├── examples/          # Exemplos de uso
 └── docs/              # Documentação
 ```
 
 ### Features Implementadas
 
-✅ **SDK Rust (opensefaz-rs)**
+✅ **nfe-core** - Core do SDK
 - Configuração e ambiente (homologação/produção)
-- Certificado digital A1 (PEM)
-- Cliente NF-e com métodos de consulta
-- Tipos e estruturas para NF-e
-- Validação de CNPJ/CPF/Chave de Acesso
-- Utilitários de formatação
-- Sistema de erros robusto
+- Validação de CNPJ/CPF (algoritmo módulo 11)
+- Validação de chave de acesso (44 dígitos)
+- Cálculo de dígito verificador
+- Formatação de documentos (CNPJ, CPF, CEP)
+- Sistema de erros tipado
 
-✅ **CLI (opensefaz-cli)**
-- Consultar NF-e por chave
-- Verificar status do serviço
-- Validar XML
-- Assinar XML
-- Gerar chaves de acesso
-- Formatar documentos
+✅ **nfe-xml** - Manipulação de XML
+- Parse de NF-e (NFe, InfNFe, Ide, Emit, Dest, etc)
+- Validação de estrutura XML
+- Extração de chave de acesso
+- Detecção de cancelamento/denegação
+
+✅ **nfe-transport** - Comunicação SEFAZ
+- Cliente HTTP para SEFAZ
+- Envelope SOAP
+- Gerenciamento de certificados A1
+- Consulta por chave/protocolo
+
+✅ **nfe-cli** - Interface de Linha de Comando
+- `consultar` - Consulta NF-e por chave
+- `status` - Status do serviço
+- `validar` - Valida XML
+- `assinar` - Assina XML
+- `gerar-chave` - Gera chaves de acesso
+- `certificado` - Verifica certificado
+- `formatar` - Formata documentos
 
 ✅ **Infraestrutura**
-- 30 testes passando
+- 37+ testes passando
 - CI/CD configurado (GitHub Actions)
-- Exemplos funcionais
-- Documentação completa
+- Documentação completa (mdBook)
 - Licença MIT
 
 ## 🎯 Primeiros Passos
 
-### 1. Testar a CLI
+### 1. Build do Workspace
+
 ```bash
-# Ver ajuda
-cargo run --bin opensefaz -- --help
+# Build completo
+cargo build
 
-# Gerar chave de acesso
-cargo run --bin opensefaz -- gerar-chave --estado 42
-
-# Formatar CNPJ
-cargo run --bin opensefaz -- formatar 12345678000195
+# Build de crate específico
+cargo build -p nfe-core
+cargo build -p nfe-transport
+cargo build -p nfe-cli
 ```
 
-### 2. Rodar Exemplos
-```bash
-# Validação de documentos
-cargo run --example validacao_documentos
+### 2. Testar a CLI
 
-# Consulta simples (mock)
-cargo run --example consulta_simples
+```bash
+# Ver ajuda
+cargo run -p nfe-cli -- --help
+
+# Gerar chave de acesso
+cargo run -p nfe-cli -- gerar-chave --estado 42
+
+# Formatar CNPJ
+cargo run -p nfe-cli -- formatar 12345678000195
 ```
 
 ### 3. Rodar Testes
+
 ```bash
 # Todos os testes
 cargo test
+
+# Por crate
+cargo test -p nfe-core
+cargo test -p nfe-transport
+cargo test -p nfe-xml
 
 # Com output
 cargo test -- --nocapture
@@ -73,16 +97,18 @@ cargo test -- --nocapture
 
 ### 4. Usar como Biblioteca
 
-No seu `Cargo.toml`:
 ```toml
+# No Cargo.toml
 [dependencies]
-opensefaz-rs = { path = "./opensefaz-rs" }
+nfe-core = "0.1"
+nfe-transport = "0.1"
 tokio = { version = "1.0", features = ["full"] }
 ```
 
-No seu código:
 ```rust
-use opensefaz_rs::{Config, NfeClient, Certificado, Ambiente};
+// No seu código
+use nfe_core::{Config, Ambiente};
+use nfe_transport::{NfeClient, TransportCertificate};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -91,11 +117,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "SP".to_string(),
         Ambiente::Homologacao,
     );
-    
-    // Carregar certificado...
-    let client = NfeClient::new(config, certificado)?;
-    
-    // Consultar NF-e...
+
+    let cert = TransportCertificate::from_pem_file("cert.pem", "senha")?;
+    let client = NfeClient::new(config, cert)?;
+
+    let resultado = client.consultar_por_chave("42150899999999550010000000011234567890").await?;
+    println!("Status: {:?}", resultado.status);
+
     Ok(())
 }
 ```
@@ -136,18 +164,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 - **Rust 2024** - Linguagem principal
 - **Tokio** - Runtime async
 - **Reqwest** - HTTP client
-- **Serde** - Serialização
-- **Serde XML** - Parse de XML
-- **RSA** - Criptografia
-- **Clap** - CLI framework
+- **Serde** - Serialização JSON/XML
 - **Thiserror** - Error handling
+- **Clap** - CLI framework
 
 ## 📖 Documentação
 
 - `README.md` - Visão geral do projeto
-- `COMANDOS.md` - Todos os comandos úteis
-- `CONTRIBUTING.md` - Guia de contribuição
-- `INICIANDO.md` - Este arquivo!
+- `CONTRIBUTING.md` - Guia de contribuição (inclui regra de atualizar docs/)
+- `AGENTS.md` - Instruções para agents
+- `docs/` - Documentação mdBook
 
 ## 🤝 Como Contribuir
 
@@ -155,7 +181,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 2. Fork o projeto
 3. Crie uma branch: `git checkout -b feature/nova-feature`
 4. Implemente com testes
-5. Envie um PR!
+5. **Atualize a documentação em `docs/` se necessário**
+6. Envie um PR!
 
 Veja `CONTRIBUTING.md` para detalhes.
 
@@ -176,11 +203,14 @@ Este projeto está em **desenvolvimento ativo**. Para uso em produção:
 ## 🎉 Vamos Codar!
 
 ```bash
-# Comece explorando o código
-cd opensefaz-rs/src
+# Explore a estrutura
+ls -la nfe-*/
 
-# Ou teste a CLI
-cargo run --bin opensefaz -- --help
+# Teste a CLI
+cargo run -p nfe-cli -- --help
+
+# Rode os testes
+cargo test
 
 # Boa sorte! 🦀
 ```

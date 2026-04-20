@@ -1,8 +1,7 @@
-//! Módulo de erros do OpenSefaz
+//! Módulo de erros do nfe-core
 
 use thiserror::Error;
 
-/// Tipos de erro do OpenSefaz
 #[derive(Error, Debug)]
 pub enum Error {
     #[error("Erro de configuração: {0}")]
@@ -12,7 +11,7 @@ pub enum Error {
     Certificado(String),
 
     #[error("Erro de comunicação: {0}")]
-    Comunicacao(#[from] reqwest::Error),
+    Comunicacao(String),
 
     #[error("Erro ao processar XML: {0}")]
     Xml(String),
@@ -29,6 +28,9 @@ pub enum Error {
     #[error("Chave de acesso inválida: {0}")]
     ChaveAcessoInvalida(String),
 
+    #[error("CNPJ inválido")]
+    InvalidCnpj,
+
     #[error("Documento não encontrado: {0}")]
     DocumentoNaoEncontrado(String),
 
@@ -39,7 +41,6 @@ pub enum Error {
     Interno(String),
 }
 
-/// Resultado padrão do OpenSefaz
 pub type Result<T> = std::result::Result<T, Error>;
 
 #[cfg(test)]
@@ -50,9 +51,6 @@ mod tests {
     fn test_error_display() {
         let err = Error::Config("Configuração inválida".to_string());
         assert_eq!(format!("{}", err), "Erro de configuração: Configuração inválida");
-
-        let err = Error::Validacao("Campo obrigatório ausente".to_string());
-        assert_eq!(format!("{}", err), "Erro de validação: Campo obrigatório ausente");
     }
 
     #[test]

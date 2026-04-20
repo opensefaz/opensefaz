@@ -1,22 +1,24 @@
 [package]
-name = "opensefaz-cli"
+name = "nfe-cli"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
 homepage.workspace = true
-description = "CLI para manipulação de documentos fiscais eletrônicos"
+description = "CLI for NF-e document handling"
 readme.workspace = true
 keywords.workspace = true
 categories.workspace = true
 
 [[bin]]
-name = "opensefaz"
+name = "nfe"
 path = "src/main.rs"
 
 [dependencies]
-opensefaz-rs.workspace = true
+nfe-core.workspace = true
+nfe-transport.workspace = true
+nfe-xml.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 clap.workspace = true

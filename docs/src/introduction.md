@@ -20,88 +20,98 @@ Rust foi escolhido por oferecer:
 - **Empresas** que buscam performance e segurança em sistemas fiscais
 - **Contribuidores** que querem um projeto open-source robusto
 
+## Arquitetura - Crates Modulares
+
+O projeto é dividido em 4 crates principais:
+
+### nfe-core
+
+Core do SDK com tipos básicos, erros e validações:
+
+```
+nfe-core/
+├── error.rs       # Sistema de erros tipados
+├── config.rs      # Config, Ambiente
+├── types.rs       # Status, ConsultaResultado, ChaveAcesso
+└── utils.rs       # Validação CNPJ/CPF, formatação
+```
+
+**Dependências**: Nenhuma (self-contained)
+
+### nfe-xml
+
+Manipulação de XML NF-e:
+
+```
+nfe-xml/
+├── parse.rs       # Parse de NFe, InfNFe, Ide, Emit, Dest, etc
+├── sign.rs        # Assinatura digital XML
+└── validate.rs    # Validação de estrutura XML
+```
+
+**Dependências**: nfe-core
+
+### nfe-transport
+
+Camada de transporte para comunicação com SEFAZ:
+
+```
+nfe-transport/
+├── client.rs      # NfeClient para consultas
+├── soap.rs        # Construção de envelopes SOAP
+└── certificate.rs # TransportCertificate
+```
+
+**Dependências**: nfe-core, nfe-xml
+
+### nfe-cli
+
+Interface de linha de comando:
+
+```
+nfe-cli/
+└── main.rs        # Comandos: consultar, status, validar, etc
+```
+
+**Dependências**: nfe-core, nfe-transport, nfe-xml
+
 ## Principais Features
 
-### ✅ Validações Fiscais
+### ✅ nfe-core - Core
+
 - Validação de CNPJ com algoritmo do módulo 11
 - Validação de CPF com dígitos verificadores
 - Validação de chaves de acesso (44 dígitos)
 - Cálculo automático de dígito verificador
+- Formatação de CNPJ, CPF, CEP
 
-### ✅ Certificado Digital
-- Suporte a certificado A1 (formato PEM)
-- Validação de validade e vencimento
-- Carregamento seguro de chaves
-- Verificação de proximidade de vencimento
+### ✅ nfe-xml - XML
 
-### ✅ NF-e (Nota Fiscal Eletrônica)
+- Parse completo de NF-e (NFe, InfNFe, Ide, Emit, etc)
+- Validação de estrutura XML
+- Extração de chave de acesso do XML
+- Detecção de NF-e cancelada/denegada
+
+### ✅ nfe-transport - Transport
+
+- Cliente HTTP para SEFAZ
+- Envelope SOAP para serviços
+- Gerenciamento de certificados A1
 - Consulta por chave de acesso
-- Consulta por protocolo
 - Status do serviço
-- Estruturas completas do leiaute
-- Validação de XML
 
-### ✅ CLI Completa
-- Comandos para todas operações principais
+### ✅ nfe-cli - CLI
+
+- Comandos: consultar, status, validar, assinar, gerar-chave, certificado, formatar
 - Interface amigável e intuitiva
 - Logs configuráveis
 - Output formatado
 
-### ✅ Utilitários
-- Formatação de CNPJ, CPF, CEP
-- Geração de números aleatórios
-- Helpers para XML
-- Funções de validação diversas
-
-## Arquitetura
-
-O projeto é dividido em dois crates principais:
-
-### opensefaz-rs (SDK)
-
-Biblioteca principal com toda a lógica de negócio:
-
-```
-opensefaz-rs/
-├── error.rs       # Sistema de erros
-├── config.rs      # Configuração e ambiente
-├── certificate.rs # Certificado digital
-├── nfe.rs         # Cliente NF-e
-├── types.rs       # Tipos e structs
-└── utils.rs       # Utilitários
-```
-
-### opensefaz-cli (CLI)
-
-Interface de linha de comando que usa o SDK:
-
-```bash
-opensefaz consultar 42150899999999999999550010000000011234567890
-opensefaz status
-opensefaz validar nfe.xml
-```
-
-## Estado do Projeto
-
-### ✅ Pronto para uso
-- Validações de CNPJ/CPF/Chave
-- Estrutura de configuração
-- Gerenciamento de certificados
-- Sistema de erros robusto
-- CLI funcional
-
-### 🚧 Em desenvolvimento
-- Integração SOAP real com SEFAZ
-- Assinatura digital de XML
-- URLs oficiais por estado
-- Parse de respostas da SEFAZ
-- Cancelamento de NF-e
-- Carta de correção
-
 ## Exemplo Rápido
 
 ```rust
-use opensefaz_rs::{Config, NfeClient, Certificado, Ambiente};
+use nfe_core::{Config, Ambiente};
+use nfe_transport::{NfeClient, TransportCertificate};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -111,18 +121,18 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "SP".to_string(),
         Ambiente::Homologacao,
     );
-    
+
     // Carregar certificado
-    let certificado = Certificado::from_pem_file("./cert.pem", "senha")?;
-    
+    let cert = TransportCertificate::from_pem_file("./cert.pem", "senha")?;
+
     // Criar cliente
-    let client = NfeClient::new(config, certificado)?;
-    
+    let client = NfeClient::new(config, cert)?;
+
     // Consultar NF-e
     let resultado = client
-        .consultar_por_chave("42150899999999999999550010000000011234567890")
+        .consultar_por_chave("42150899999999550010000000011234567890")
         .await?;
-    
+
     println!("Status: {:?}", resultado.status);
     Ok(())
 }
@@ -140,15 +150,14 @@ OpenSefaz é open-source! Contribuições são bem-vindas:
 
 - 🐛 Reporte bugs
 - 💡 Sugira features
-- 📝 Melhore a documentação
+- 📝 Melhore a documentação (e atualize `docs/` ao fazer código!)
 - 💻 Envie PRs
 
-Veja o [guia de contribuição](CONTRIBUTING.md) para detalhes.
+Veja o [guia de contribuição](../CONTRIBUTING.md) para detalhes.
 
 ## Licença
 
-Licensed under:
-- MIT License
+Licensed under MIT License
 
 ---
 
