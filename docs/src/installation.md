@@ -151,21 +151,44 @@ tokio = { version = "1.0", features = ["full"] }
 
 ## Features
 
-O OpenSefaz suporta várias features opcionais:
+O `nfe-transport` expõe feature flags para controlar o modelo de execução e o ambiente SEFAZ em tempo de compilação:
 
 | Feature | Crate | Descrição | Default |
 |---------|-------|-----------|---------|
-| `sync` | nfe-transport | API síncrona (padrão, reqwest/blocking) | ✅ |
-| `async` | nfe-transport | API assíncrona completa | ❌ |
+| `blocking` | nfe-transport | API síncrona/bloqueante (`reqwest::blocking`) | ✅ |
+| `async-tokio` | nfe-transport | API assíncrona via Tokio | ❌ |
+| `sefaz-homologacao` | nfe-transport | Ambiente de testes da SEFAZ | ✅ |
+| `sefaz-producao` | nfe-transport | Ambiente de produção da SEFAZ | ❌ |
 | `openssl-vendored` | nfe-transport | Compila OpenSSL estaticamente | ❌ |
 
-### Exemplo de configuração
+> Pelo menos uma das features de ambiente (`sefaz-homologacao` ou `sefaz-producao`) deve estar habilitada. Caso contrário, o compilador emite um erro.
+
+### Exemplos de configuração
+
+**Desenvolvimento (padrão — blocking + homologação):**
 
 ```toml
 [dependencies]
-nfe-transport = { version = "0.1", features = ["async"] }
+nfe-transport = "0.1"
+```
+
+**Async em desenvolvimento:**
+
+```toml
+[dependencies]
+nfe-transport = { version = "0.1", features = ["async-tokio"] }
 tokio = { version = "1.0", features = ["full"] }
 ```
+
+**Produção com async:**
+
+```toml
+[dependencies]
+nfe-transport = { version = "0.1", default-features = false, features = ["async-tokio", "sefaz-producao"] }
+tokio = { version = "1.0", features = ["full"] }
+```
+
+Veja a documentação completa em **[Feature Flags](features.md)**.
 
 ## Instalando a CLI
 

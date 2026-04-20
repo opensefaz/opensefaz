@@ -25,7 +25,9 @@ openssl.workspace = true
 regex.workspace = true
 
 [features]
-default = ["sync"]
-async = []
+default = ["blocking", "sefaz-homologacao"]
+async-tokio = []
+blocking = ["reqwest/blocking"]
+sefaz-homologacao = []
+sefaz-producao = []
 openssl-vendored = ["openssl/vendored"]
-sync = ["reqwest/blocking"]

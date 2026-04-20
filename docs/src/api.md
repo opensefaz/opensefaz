@@ -319,9 +319,11 @@ pub struct NfeClient;
 impl NfeClient {
     pub fn new(config: Config, certificate: TransportCertificate) -> Result<Self>;
 
+    // feature: async-tokio
     pub async fn consultar_por_chave(&self, chave_acesso: &str) -> Result<ConsultaResultado>;
     pub async fn consultar_status_servico(&self) -> Result<bool>;
 
+    // feature: blocking
     pub fn enviar_xml(&self, xml: &str) -> Result<String>;
     pub fn cancelar_evento(&self, chave_acesso: &str, protocolo: &str, justificativa: &str) -> Result<String>;
     pub fn consultar_protocolo(&self, chave_acesso: &str) -> Result<Option<String>>;
@@ -411,24 +413,52 @@ if cert.is_valid() {
 
 ## Features
 
-### `sync` (default)
+### `blocking` (default)
+
+Habilita a API síncrona do `NfeClient`. Usa `reqwest::blocking` internamente.
 
 ```toml
-nfe-transport = "0.1"  # sync habilitado por default
+nfe-transport = "0.1"
 ```
 
-### `async`
+Métodos disponíveis: `enviar_xml`, `cancelar_evento`, `consultar_protocolo`.
+
+### `async-tokio`
+
+Habilita a API assíncrona do `NfeClient`. Requer um executor Tokio.
 
 ```toml
-nfe-transport = { version = "0.1", features = ["async"] }
+nfe-transport = { version = "0.1", features = ["async-tokio"] }
 tokio = { version = "1.0", features = ["full"] }
+```
+
+Métodos disponíveis: `consultar_por_chave`, `consultar_status_servico`.
+
+### `sefaz-homologacao` (default)
+
+Habilita o ambiente de testes da SEFAZ (`tpAmb=2`). Usado durante o desenvolvimento.
+
+```toml
+nfe-transport = "0.1"  # habilitado por padrão
+```
+
+### `sefaz-producao`
+
+Habilita o ambiente de produção da SEFAZ (`tpAmb=1`). Documentos enviados têm validade fiscal real.
+
+```toml
+nfe-transport = { version = "0.1", default-features = false, features = ["blocking", "sefaz-producao"] }
 ```
 
 ### `openssl-vendored`
 
+Compila OpenSSL estaticamente. Útil em ambientes sem OpenSSL instalado (ex.: Windows, Alpine Linux).
+
 ```toml
 nfe-transport = { version = "0.1", features = ["openssl-vendored"] }
 ```
+
+Para documentação detalhada com exemplos de combinações e casos de uso, veja **[Feature Flags](features.md)**.
 
 ---
 
