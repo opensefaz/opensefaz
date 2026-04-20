@@ -65,10 +65,10 @@ enum Commands {
 fn criar_cliente(args: &Cli) -> Result<NfeClient, Error> {
     let certificado_path = args.certificado.as_ref()
         .ok_or_else(|| Error::Config("Certificado é obrigatório".to_string()))?;
-    
+
     let senha = args.senha.as_ref()
         .ok_or_else(|| Error::Config("Senha do certificado é obrigatória".to_string()))?;
-    
+
     let cnpj = args.cnpj.as_ref()
         .ok_or_else(|| Error::Config("CNPJ é obrigatório".to_string()))?;
 
@@ -79,7 +79,7 @@ fn criar_cliente(args: &Cli) -> Result<NfeClient, Error> {
 
     let config = Config::new(cnpj.clone(), args.uf.clone(), ambiente);
     let certificado = TransportCertificate::from_pem_file(certificado_path, senha)?;
-    
+
     NfeClient::new(config, certificado)
 }
 
@@ -190,7 +190,7 @@ async fn main() {
             let cnpj = cnpj.unwrap_or_else(|| "99999999999999".to_string());
             let data = chrono::Utc::now();
             let ano_mes = data.format("%y%m").to_string();
-            
+
             let chave = format!(
                 "{}{}{}550010000000011{}",
                 estado,

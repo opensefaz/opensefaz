@@ -1,5 +1,9 @@
 # OpenSefaz
 
+## ⚠️ Aviso Importante
+
+Este projeto está em desenvolvimento ativo. Use em produção com cautela e sempre valide os resultados. A SEFAZ pode alterar especificações sem aviso prévio.
+
 SDK Rust para integração com os sistemas da SEFAZ (NF-e, NFC-e, CT-e)
 
 [![Crates.io](https://img.shields.io/crates/v/nfe-core.svg)](https://crates.io/crates/nfe-core)
@@ -20,12 +24,12 @@ OpenSefaz é um SDK completo escrito em Rust para facilitar a integração com o
 
 O projeto é organizado em crates modulares:
 
-| Crate | Descrição |
-|-------|-----------|
-| `nfe-core` | Tipos core, erros, configurações, validações |
-| `nfe-xml` | Parse, validação e assinatura de XML |
-| `nfe-transport` | Camada de transporte, cliente HTTP, SOAP |
-| `nfe-cli` | Interface de linha de comando |
+| Crate           | Descrição                                    |
+| --------------- | -------------------------------------------- |
+| `nfe-core`      | Tipos core, erros, configurações, validações |
+| `nfe-xml`       | Parse, validação e assinatura de XML         |
+| `nfe-transport` | Camada de transporte, cliente HTTP, SOAP     |
+| `nfe-cli`       | Interface de linha de comando                |
 
 ## 🚀 Quick Start
 
@@ -246,11 +250,11 @@ cargo build --release
 
 ### Features
 
-| Feature | Crate | Descrição |
-|---------|-------|-----------|
-| `sync` | nfe-transport | API síncrona (padrão) |
-| `async` | nfe-transport | API assíncrona |
-| `openssl-vendored` | nfe-transport | OpenSSL estático |
+| Feature            | Crate         | Descrição             |
+| ------------------ | ------------- | --------------------- |
+| `sync`             | nfe-transport | API síncrona (padrão) |
+| `async`            | nfe-transport | API assíncrona        |
+| `openssl-vendored` | nfe-transport | OpenSSL estático      |
 
 ## 📖 Documentação
 
@@ -287,10 +291,6 @@ Veja [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 - [Portal da NF-e](http://www.nfe.fazenda.gov.br/)
 - [Documentação Técnica NF-e](http://www.nfe.fazenda.gov.br/portal/documentacaoAcesso.asp?tipo=2)
-
-## ⚠️ Aviso Importante
-
-Este projeto está em desenvolvimento ativo. Use em produção com cautela e sempre valide os resultados. A SEFAZ pode alterar especificações sem aviso prévio.
 
 ## 📞 Suporte
 
