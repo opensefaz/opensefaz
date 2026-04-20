@@ -6,14 +6,27 @@ pub fn formatar_cnpj(cnpj: &str) -> String {
     if cnpj.len() != 14 {
         return cnpj.to_string();
     }
-    format!("{}.{}.{}/{}-{}", &cnpj[0..2], &cnpj[2..5], &cnpj[5..8], &cnpj[8..12], &cnpj[12..14])
+    format!(
+        "{}.{}.{}/{}-{}",
+        &cnpj[0..2],
+        &cnpj[2..5],
+        &cnpj[5..8],
+        &cnpj[8..12],
+        &cnpj[12..14]
+    )
 }
 
 pub fn formatar_cpf(cpf: &str) -> String {
     if cpf.len() != 11 {
         return cpf.to_string();
     }
-    format!("{}.{}.{}-{}", &cpf[0..3], &cpf[3..6], &cpf[6..9], &cpf[9..11])
+    format!(
+        "{}.{}.{}-{}",
+        &cpf[0..3],
+        &cpf[3..6],
+        &cpf[6..9],
+        &cpf[9..11]
+    )
 }
 
 pub fn formatar_cep(cep: &str) -> String {
@@ -34,7 +47,11 @@ pub fn validar_cnpj(cnpj: &str) -> bool {
     let numeros: Vec<u32> = cnpj.chars().map(|c| c.to_digit(10).unwrap()).collect();
 
     let pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-    let soma1: u32 = numeros[..12].iter().zip(pesos1.iter()).map(|(a, b)| a * b).sum();
+    let soma1: u32 = numeros[..12]
+        .iter()
+        .zip(pesos1.iter())
+        .map(|(a, b)| a * b)
+        .sum();
     let resto1 = soma1 % 11;
     let digito1 = if resto1 < 2 { 0 } else { 11 - resto1 };
     if numeros[12] != digito1 {
@@ -42,7 +59,11 @@ pub fn validar_cnpj(cnpj: &str) -> bool {
     }
 
     let pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-    let soma2: u32 = numeros[..13].iter().zip(pesos2.iter()).map(|(a, b)| a * b).sum();
+    let soma2: u32 = numeros[..13]
+        .iter()
+        .zip(pesos2.iter())
+        .map(|(a, b)| a * b)
+        .sum();
     let resto2 = soma2 % 11;
     let digito2 = if resto2 < 2 { 0 } else { 11 - resto2 };
     numeros[13] == digito2
@@ -59,7 +80,11 @@ pub fn validar_cpf(cpf: &str) -> bool {
     let numeros: Vec<u32> = cpf.chars().map(|c| c.to_digit(10).unwrap()).collect();
 
     let pesos1 = [10, 9, 8, 7, 6, 5, 4, 3, 2];
-    let soma1: u32 = numeros[..9].iter().zip(pesos1.iter()).map(|(a, b)| a * b).sum();
+    let soma1: u32 = numeros[..9]
+        .iter()
+        .zip(pesos1.iter())
+        .map(|(a, b)| a * b)
+        .sum();
     let resto1 = soma1 % 11;
     let digito1 = if resto1 < 2 { 0 } else { 11 - resto1 };
     if numeros[9] != digito1 {
@@ -67,7 +92,11 @@ pub fn validar_cpf(cpf: &str) -> bool {
     }
 
     let pesos2 = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
-    let soma2: u32 = numeros[..10].iter().zip(pesos2.iter()).map(|(a, b)| a * b).sum();
+    let soma2: u32 = numeros[..10]
+        .iter()
+        .zip(pesos2.iter())
+        .map(|(a, b)| a * b)
+        .sum();
     let resto2 = soma2 % 11;
     let digito2 = if resto2 < 2 { 0 } else { 11 - resto2 };
     numeros[10] == digito2
@@ -127,8 +156,13 @@ pub fn formatar_chave_acesso(chave: &str) -> String {
     }
     format!(
         "{}.{}.{}.{}.{}.{}.{}",
-        &chave[0..2], &chave[2..6], &chave[6..20],
-        &chave[20..22], &chave[22..25], &chave[25..34], &chave[34..44]
+        &chave[0..2],
+        &chave[2..6],
+        &chave[6..20],
+        &chave[20..22],
+        &chave[22..25],
+        &chave[25..34],
+        &chave[34..44]
     )
 }
 

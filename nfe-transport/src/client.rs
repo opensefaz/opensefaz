@@ -1,9 +1,9 @@
 //! HTTP client for SEFAZ communication
 
-use nfe_core::error::{Error, Result};
-use nfe_core::config::{Config, Ambiente};
-use nfe_core::types::{ChaveAcesso, Status, ConsultaResultado};
 use crate::certificate::TransportCertificate;
+use nfe_core::config::{Ambiente, Config};
+use nfe_core::error::{Error, Result};
+use nfe_core::types::{ChaveAcesso, ConsultaResultado, Status};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -35,7 +35,9 @@ impl NfeClient {
         }
 
         if !self.certificate.is_valid() {
-            return Err(Error::Certificado("Certificado expirado ou inválido".to_string()));
+            return Err(Error::Certificado(
+                "Certificado expirado ou inválido".to_string(),
+            ));
         }
 
         log::info!("Consultando NF-e com chave: {}", chave_acesso);
@@ -63,7 +65,12 @@ impl NfeClient {
         Ok("140922000000000".to_string())
     }
 
-    pub fn cancelar_evento(&self, chave_acesso: &str, protocolo: &str, _justificativa: &str) -> Result<String> {
+    pub fn cancelar_evento(
+        &self,
+        chave_acesso: &str,
+        protocolo: &str,
+        _justificativa: &str,
+    ) -> Result<String> {
         if !ChaveAcesso::validar(chave_acesso) {
             return Err(Error::ChaveAcessoInvalida(chave_acesso.to_string()));
         }
@@ -87,11 +94,26 @@ impl NfeClient {
             Ambiente::Homologacao => "2",
         };
         match servico {
-            "consulta" => format!("https://nfe{}.sefaz.gov.br/NfeConsulta/NfeConsulta.asmx", ambiente),
-            "autorizacao" => format!("https://nfe{}.sefaz.gov.br/NfeAutorizacao/NfeAutorizacao.asmx", ambiente),
-            "retAutorizacao" => format!("https://nfe{}.sefaz.gov.br/NfeRetAutorizacao/NfeRetAutorizacao.asmx", ambiente),
-            "evento" => format!("https://nfe{}.sefaz.gov.br/RecepcaoEvento/RecepcaoEvento.asmx", ambiente),
-            "status" => format!("https://nfe{}.sefaz.gov.br/NfeStatusServico/NfeStatusServico.asmx", ambiente),
+            "consulta" => format!(
+                "https://nfe{}.sefaz.gov.br/NfeConsulta/NfeConsulta.asmx",
+                ambiente
+            ),
+            "autorizacao" => format!(
+                "https://nfe{}.sefaz.gov.br/NfeAutorizacao/NfeAutorizacao.asmx",
+                ambiente
+            ),
+            "retAutorizacao" => format!(
+                "https://nfe{}.sefaz.gov.br/NfeRetAutorizacao/NfeRetAutorizacao.asmx",
+                ambiente
+            ),
+            "evento" => format!(
+                "https://nfe{}.sefaz.gov.br/RecepcaoEvento/RecepcaoEvento.asmx",
+                ambiente
+            ),
+            "status" => format!(
+                "https://nfe{}.sefaz.gov.br/NfeStatusServico/NfeStatusServico.asmx",
+                ambiente
+            ),
             _ => String::new(),
         }
     }
@@ -103,6 +125,8 @@ impl NfeClient {
 
 #[cfg(test)]
 mod tests {
+    use nfe_core::UfBrasil;
+
     use super::*;
 
     fn criar_certificado_mock() -> TransportCertificate {
@@ -118,7 +142,19 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC92g==
     }
 
     fn criar_client_test() -> NfeClient {
-        let config = Config::new("12345678000199".to_string(), "SP".to_string(), Ambiente::Homologacao);
+        let config = {
+            let cnpj = "12345678000199".to_string();
+            let uf = UfBrasil::SP;
+            let ambiente = Ambiente::Homologacao;
+            Config {
+                cnpj,
+                uf,
+                ambiente,
+                timeout_secs: 30,
+                tentar_novamente: true,
+                max_tentativas: 3,
+            }
+        };
         let cert = criar_certificado_mock();
         NfeClient::new(config, cert).unwrap()
     }
@@ -148,7 +184,8 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC92g==
     #[test]
     fn test_cancelar_sem_protocolo() {
         let client = criar_client_test();
-        let result = client.cancelar_evento("42150899999999999999550010000000011234567890", "", "teste");
+        let result =
+            client.cancelar_evento("42150899999999999999550010000000011234567890", "", "teste");
         assert!(result.is_err());
     }
 

@@ -50,7 +50,10 @@ mod tests {
     #[test]
     fn test_error_display() {
         let err = Error::Config("Configuração inválida".to_string());
-        assert_eq!(format!("{}", err), "Erro de configuração: Configuração inválida");
+        assert_eq!(
+            format!("{}", err),
+            "Erro de configuração: Configuração inválida"
+        );
     }
 
     #[test]

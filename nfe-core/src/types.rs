@@ -1,7 +1,7 @@
 //! Tipos e estruturas de dados para documentos fiscais
 
-use serde::{Deserialize, Serialize};
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Versao {
@@ -34,6 +34,76 @@ pub enum Status {
     Rejeitado,
     EmProcessamento,
     Desconhecido,
+}
+
+#[derive(Debug, PartialEq, Eq, Clone, Copy, Hash, Serialize, Deserialize)]
+pub enum UfBrasil {
+    AC, // Acre
+    AL, // Alagoas
+    AP, // Amapá
+    AM, // Amazonas
+    BA, // Bahia
+    CE, // Ceará
+    DF, // Distrito Federal
+    ES, // Espírito Santo
+    GO, // Goiás
+    MA, // Maranhão
+    MT, // Mato Grosso
+    MS, // Mato Grosso do Sul
+    MG, // Minas Gerais
+    PA, // Pará
+    PB, // Paraíba
+    PR, // Paraná
+    PE, // Pernambuco
+    PI, // Piauí
+    RJ, // Rio de Janeiro
+    RN, // Rio Grande do Norte
+    RS, // Rio Grande do Sul
+    RO, // Rondônia
+    RR, // Roraima
+    SC, // Santa Catarina
+    SP, // São Paulo
+    SE, // Sergipe
+    TO, // Tocantins
+}
+
+impl UfBrasil {
+    pub fn to_string(&self) -> String {
+        format!("{:?}", self)
+    }
+
+    pub fn from_str(s: &str) -> Option<UfBrasil> {
+        match s.to_uppercase().as_str() {
+            "AC" => Some(UfBrasil::AC),
+            "AL" => Some(UfBrasil::AL),
+            "AP" => Some(UfBrasil::AP),
+            "AM" => Some(UfBrasil::AM),
+            "BA" => Some(UfBrasil::BA),
+            "CE" => Some(UfBrasil::CE),
+            "DF" => Some(UfBrasil::DF),
+            "ES" => Some(UfBrasil::ES),
+            "GO" => Some(UfBrasil::GO),
+            "MA" => Some(UfBrasil::MA),
+            "MT" => Some(UfBrasil::MT),
+            "MS" => Some(UfBrasil::MS),
+            "MG" => Some(UfBrasil::MG),
+            "PA" => Some(UfBrasil::PA),
+            "PB" => Some(UfBrasil::PB),
+            "PR" => Some(UfBrasil::PR),
+            "PE" => Some(UfBrasil::PE),
+            "PI" => Some(UfBrasil::PI),
+            "RJ" => Some(UfBrasil::RJ),
+            "RN" => Some(UfBrasil::RN),
+            "RS" => Some(UfBrasil::RS),
+            "RO" => Some(UfBrasil::RO),
+            "RR" => Some(UfBrasil::RR),
+            "SC" => Some(UfBrasil::SC),
+            "SP" => Some(UfBrasil::SP),
+            "SE" => Some(UfBrasil::SE),
+            "TO" => Some(UfBrasil::TO),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -113,15 +183,20 @@ impl ChaveAcesso {
         let regex = regex::Regex::new(r"^\d{44}$").unwrap();
         regex.is_match(chave)
     }
-    
+
     pub fn formatar(chave: &str) -> String {
         if chave.len() != 44 {
             return chave.to_string();
         }
         format!(
             "{}.{}.{}.{}.{}.{}.{}",
-            &chave[0..2], &chave[2..6], &chave[6..20],
-            &chave[20..22], &chave[22..25], &chave[25..34], &chave[34..44]
+            &chave[0..2],
+            &chave[2..6],
+            &chave[6..20],
+            &chave[20..22],
+            &chave[22..25],
+            &chave[25..34],
+            &chave[34..44]
         )
     }
 }
@@ -132,7 +207,9 @@ mod tests {
 
     #[test]
     fn test_chave_acesso_validar() {
-        assert!(ChaveAcesso::validar("42150899999999999999550010000000011234567890"));
+        assert!(ChaveAcesso::validar(
+            "42150899999999999999550010000000011234567890"
+        ));
         assert!(!ChaveAcesso::validar("123"));
     }
 
@@ -140,6 +217,9 @@ mod tests {
     fn test_chave_acesso_formatar() {
         let chave = "42150899999999999999550010000000011234567890";
         let formatada = ChaveAcesso::formatar(chave);
-        assert_eq!(formatada, "42.1508.99999999999999.55.001.000000001.1234567890");
+        assert_eq!(
+            formatada,
+            "42.1508.99999999999999.55.001.000000001.1234567890"
+        );
     }
 }

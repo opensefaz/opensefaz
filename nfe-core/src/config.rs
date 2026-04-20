@@ -1,6 +1,9 @@
 //! Configuração do cliente
 
-use crate::error::{Error, Result};
+use crate::{
+    UfBrasil,
+    error::{Error, Result},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ambiente {
@@ -20,7 +23,7 @@ impl Ambiente {
 #[derive(Debug, Clone)]
 pub struct Config {
     pub cnpj: String,
-    pub uf: String,
+    pub uf: UfBrasil,
     pub ambiente: Ambiente,
     pub timeout_secs: u64,
     pub tentar_novamente: bool,
@@ -28,26 +31,12 @@ pub struct Config {
 }
 
 impl Config {
-    pub fn new(cnpj: String, uf: String, ambiente: Ambiente) -> Self {
-        Self {
-            cnpj,
-            uf,
-            ambiente,
-            timeout_secs: 30,
-            tentar_novamente: true,
-            max_tentativas: 3,
-        }
-    }
-
     pub fn validar(&self) -> Result<()> {
         if self.cnpj.len() != 14 {
             return Err(Error::Config("CNPJ deve ter 14 dígitos".to_string()));
         }
         if !self.cnpj.chars().all(|c| c.is_ascii_digit()) {
             return Err(Error::Config("CNPJ deve conter apenas números".to_string()));
-        }
-        if self.uf.len() != 2 {
-            return Err(Error::Config("UF deve ter 2 caracteres".to_string()));
         }
         Ok(())
     }
@@ -70,20 +59,74 @@ mod tests {
 
     #[test]
     fn test_config_new() {
-        let config = Config::new("99999999999999".to_string(), "99".to_string(), Ambiente::Homologacao);
+        let config = {
+            let cnpj = "99999999999999".to_string();
+            let uf = UfBrasil::SP;
+            let ambiente = Ambiente::Homologacao;
+            Config {
+                cnpj,
+                uf,
+                ambiente,
+                timeout_secs: 30,
+                tentar_novamente: true,
+                max_tentativas: 3,
+            }
+        };
         assert_eq!(config.cnpj, "99999999999999");
         assert_eq!(config.timeout_secs, 30);
     }
 
     #[test]
     fn test_config_validar_sucesso() {
-        let config = Config::new("12345678000199".to_string(), "SP".to_string(), Ambiente::Producao);
+        let config = {
+            let cnpj = "12345678000199".to_string();
+            let uf = UfBrasil::SP;
+            let ambiente = Ambiente::Producao;
+            Config {
+                cnpj,
+                uf,
+                ambiente,
+                timeout_secs: 30,
+                tentar_novamente: true,
+                max_tentativas: 3,
+            }
+        };
         assert!(config.validar().is_ok());
     }
 
     #[test]
     fn test_config_validar_cnpj_invalido() {
-        let config = Config::new("123".to_string(), "SP".to_string(), Ambiente::Producao);
+        let config = {
+            let cnpj = "123".to_string();
+            let uf = UfBrasil::SP;
+            let ambiente = Ambiente::Producao;
+            Config {
+                cnpj,
+                uf,
+                ambiente,
+                timeout_secs: 30,
+                tentar_novamente: true,
+                max_tentativas: 3,
+            }
+        };
+        assert!(config.validar().is_err());
+    }
+
+    #[test]
+    fn test_config_validar_cnpj_invalido_com_letras() {
+        let config = {
+            let cnpj = "1234teste".to_string();
+            let uf = UfBrasil::SP;
+            let ambiente = Ambiente::Producao;
+            Config {
+                cnpj,
+                uf,
+                ambiente,
+                timeout_secs: 30,
+                tentar_novamente: true,
+                max_tentativas: 3,
+            }
+        };
         assert!(config.validar().is_err());
     }
 

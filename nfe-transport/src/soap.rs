@@ -17,7 +17,8 @@ impl SoapEnvelope {
     }
 
     pub fn with_action(mut self, action: &str) -> Self {
-        self.headers.insert("SOAPAction".to_string(), action.to_string());
+        self.headers
+            .insert("SOAPAction".to_string(), action.to_string());
         self
     }
 
@@ -57,7 +58,11 @@ impl SoapEnvelope {
             tp_amb, chave_acesso
         );
 
-        Self::new().with_action("http://www.portalfiscal.inf.br/nfe/wsdl/NfeConsulta4/consultaProtocolo4Request").build(&body)
+        Self::new()
+            .with_action(
+                "http://www.portalfiscal.inf.br/nfe/wsdl/NfeConsulta4/consultaProtocolo4Request",
+            )
+            .build(&body)
     }
 
     pub fn build_nfe_autorizacao(xml: &str, tp_amb: &str) -> String {
@@ -72,12 +77,21 @@ impl SoapEnvelope {
             xml
         );
 
-        Self::new().with_action("http://www.portalfiscal.inf.br/nfe/wsdl/NfeAutorizacao4/enviNFe").build(&body)
+        Self::new()
+            .with_action("http://www.portalfiscal.inf.br/nfe/wsdl/NfeAutorizacao4/enviNFe")
+            .build(&body)
     }
 
-    pub fn build_nfe_cancelamento(chave_acesso: &str, n_prot: &str, x_just: &str, tp_amb: &str) -> String {
+    pub fn build_nfe_cancelamento(
+        chave_acesso: &str,
+        n_prot: &str,
+        x_just: &str,
+        tp_amb: &str,
+    ) -> String {
         let id_evento = format!("ID110111{}", chave_acesso);
-        let dh_evento = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%S-03:00").to_string();
+        let dh_evento = chrono::Utc::now()
+            .format("%Y-%m-%dT%H:%M:%S-03:00")
+            .to_string();
 
         let det_evento = format!(
             r#"<detEvent versao="1.00" xmlns="http://www.portalfiscal.inf.br/nfe">
@@ -121,21 +135,26 @@ impl SoapEnvelope {
     }
 
     pub fn parse_response(&self, response: &str) -> Result<String> {
-        let re = regex::Regex::new(r"<xMotivo>([^<]+)</xMotivo>").map_err(|e| Error::Xml(e.to_string()))?;
+        let re = regex::Regex::new(r"<xMotivo>([^<]+)</xMotivo>")
+            .map_err(|e| Error::Xml(e.to_string()))?;
         if let Some(captures) = re.captures(response) {
             Ok(captures[1].to_string())
         } else {
-            Err(Error::Xml("Não foi possível extrair motivo da resposta".to_string()))
+            Err(Error::Xml(
+                "Não foi possível extrair motivo da resposta".to_string(),
+            ))
         }
     }
 
     pub fn extract_protocol(&self, response: &str) -> Result<Option<String>> {
-        let re = regex::Regex::new(r"<nProt>([^<]+)</nProt>").map_err(|e| Error::Xml(e.to_string()))?;
+        let re =
+            regex::Regex::new(r"<nProt>([^<]+)</nProt>").map_err(|e| Error::Xml(e.to_string()))?;
         Ok(re.captures(response).map(|c| c[1].to_string()))
     }
 
     pub fn extract_status_code(&self, response: &str) -> Result<u16> {
-        let re = regex::Regex::new(r"<cStat>(\d+)</cStat>").map_err(|e| Error::Xml(e.to_string()))?;
+        let re =
+            regex::Regex::new(r"<cStat>(\d+)</cStat>").map_err(|e| Error::Xml(e.to_string()))?;
         if let Some(captures) = re.captures(response) {
             Ok(captures[1].parse().unwrap_or(0))
         } else {
@@ -163,10 +182,8 @@ mod tests {
 
     #[test]
     fn test_build_consulta() {
-        let xml = SoapEnvelope::build_nfe_consulta(
-            "42150899999999999999550010000000011234567890",
-            "2",
-        );
+        let xml =
+            SoapEnvelope::build_nfe_consulta("42150899999999999999550010000000011234567890", "2");
         assert!(xml.contains("consultaProtocolo4Request"));
         assert!(xml.contains("chNFe"));
     }
@@ -194,7 +211,8 @@ mod tests {
     #[test]
     fn test_extract_protocol() {
         let envelope = SoapEnvelope::new();
-        let response = r#"<Body><retConsSitNFe><nProt>142230012345678</nProt></retConsSitNFe></Body>"#;
+        let response =
+            r#"<Body><retConsSitNFe><nProt>142230012345678</nProt></retConsSitNFe></Body>"#;
         let prot = envelope.extract_protocol(response).unwrap();
         assert_eq!(prot, Some("142230012345678".to_string()));
     }
