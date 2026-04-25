@@ -15,6 +15,7 @@ use std::time::Duration;
 pub struct NfeClient {
     config: Config,
     certificate: Arc<TransportCertificate>,
+    #[allow(dead_code)]
     client: reqwest::Client,
 }
 
@@ -106,7 +107,9 @@ impl NfeClient {
             #[cfg(feature = "sefaz-homologacao")]
             Ambiente::Homologacao => "2",
             #[allow(unreachable_patterns)]
-            _ => panic!("Ambiente não habilitado. Habilite a feature 'sefaz-producao' ou 'sefaz-homologacao'"),
+            _ => panic!(
+                "Ambiente não habilitado. Habilite a feature 'sefaz-producao' ou 'sefaz-homologacao'"
+            ),
         };
         match servico {
             "consulta" => format!(
@@ -217,7 +220,10 @@ MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC92g==
         assert!(result.unwrap().is_some());
     }
 
-    #[cfg(all(any(feature = "async-tokio", feature = "blocking"), feature = "sefaz-homologacao"))]
+    #[cfg(all(
+        any(feature = "async-tokio", feature = "blocking"),
+        feature = "sefaz-homologacao"
+    ))]
     #[test]
     fn test_obter_url_webservice() {
         let client = criar_client_test();

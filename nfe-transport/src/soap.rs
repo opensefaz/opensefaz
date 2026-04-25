@@ -4,6 +4,7 @@ use nfe_core::error::{Error, Result};
 use std::collections::HashMap;
 
 pub struct SoapEnvelope {
+    #[allow(dead_code)]
     envelope: String,
     headers: HashMap<String, String>,
 }
@@ -65,7 +66,7 @@ impl SoapEnvelope {
             .build(&body)
     }
 
-    pub fn build_nfe_autorizacao(xml: &str, tp_amb: &str) -> String {
+    pub fn build_nfe_autorizacao(xml: &str, _tp_amb: &str) -> String {
         let body = format!(
             r#"<nfeDadosMsg xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NfeAutorizacao4">
                 <enviNFe versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">

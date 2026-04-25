@@ -1,5 +1,8 @@
 # OpenSefaz
 
+❗❗❗ PROJETO DESCONTINAUDO ❗❗❗
+
+
 ## ⚠️ Aviso Importante
 
 Este projeto está em desenvolvimento ativo. Use em produção com cautela e sempre valide os resultados. A SEFAZ pode alterar especificações sem aviso prévio.

@@ -1,23 +1,29 @@
 //! Certificate handling for transport layer
 
+use chrono::{DateTime, Utc};
 use nfe_core::error::{Error, Result};
 use std::path::Path;
-use chrono::{DateTime, Utc};
 
 pub struct TransportCertificate {
     certificate_pem: String,
+    #[allow(dead_code)]
     private_key_pem: String,
+    #[allow(dead_code)]
     password: String,
     validity_start: DateTime<Utc>,
     validity_end: DateTime<Utc>,
+    #[allow(dead_code)]
     serial_number: String,
+    #[allow(dead_code)]
     subject: String,
 }
 
 impl TransportCertificate {
     pub fn from_pem(certificate: &str, private_key: &str, password: &str) -> Result<Self> {
         if certificate.is_empty() {
-            return Err(Error::Certificado("Certificado não pode ser vazio".to_string()));
+            return Err(Error::Certificado(
+                "Certificado não pode ser vazio".to_string(),
+            ));
         }
 
         let now = Utc::now();

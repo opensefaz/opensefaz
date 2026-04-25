@@ -1,11 +1,13 @@
 //! XML signing for NF-e documents
 
-use nfe_core::error::{Error, Result};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
-use sha2::{Sha256, Digest};
+use nfe_core::error::{Error, Result};
+use sha2::{Digest, Sha256};
 
 pub struct XmlSigner {
+    #[allow(dead_code)]
     certificate_pem: String,
+    #[allow(dead_code)]
     private_key_pem: String,
 }
 
@@ -84,9 +86,9 @@ impl SignatureInfo {
             <ds:KeyInfo><ds:X509Data><ds:X509Certificate>CERT</ds:X509Certificate></ds:X509Data></ds:KeyInfo>\
             </ds:Signature>";
         sig.replace("ID", &self.xml_id)
-           .replace("DIGEST", &self.digest_value)
-           .replace("SIG", &self.signature_value)
-           .replace("CERT", &self.certificate)
+            .replace("DIGEST", &self.digest_value)
+            .replace("SIG", &self.signature_value)
+            .replace("CERT", &self.certificate)
     }
 }
 

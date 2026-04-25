@@ -39,8 +39,7 @@ impl XmlValidator {
         let required = vec!["NFe", "infNFe", "ide", "emit", "det", "total"];
 
         for elem in required {
-            if !xml.contains(&format!("<{}", elem)) {
-            }
+            if !xml.contains(&format!("<{}", elem)) {}
         }
 
         Ok(())
@@ -54,12 +53,16 @@ impl XmlValidator {
                 return Ok(chave.to_string());
             }
         }
-        Err(Error::ChaveAcessoInvalida("Chave de acesso não encontrada no XML".to_string()))
+        Err(Error::ChaveAcessoInvalida(
+            "Chave de acesso não encontrada no XML".to_string(),
+        ))
     }
 
     pub fn extract_cnpj(&self, xml: &str, _tag: &str) -> Option<String> {
         let cnpj_re = Regex::new(r"<CNPJ>(\d{14})</CNPJ>").ok();
-        cnpj_re.and_then(|re| re.captures(xml)).map(|c| c[1].to_string())
+        cnpj_re
+            .and_then(|re| re.captures(xml))
+            .map(|c| c[1].to_string())
     }
 
     pub fn is_processed_nfe(&self, xml: &str) -> bool {
@@ -102,7 +105,8 @@ mod tests {
 
     #[test]
     fn test_extract_chave_acesso() {
-        let xml = r#"<NFe><infNFe Id="NFe42150899999999999999550010000000011234567890"></infNFe></NFe>"#;
+        let xml =
+            r#"<NFe><infNFe Id="NFe42150899999999999999550010000000011234567890"></infNFe></NFe>"#;
         let validator = XmlValidator::new();
         let result = validator.extract_chave_acesso(xml);
         assert!(result.is_ok());

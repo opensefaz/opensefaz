@@ -68,10 +68,11 @@ pub enum UfBrasil {
 }
 
 impl UfBrasil {
-    pub fn to_string(&self) -> String {
+    pub fn sigla(&self) -> String {
         format!("{:?}", self)
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Option<UfBrasil> {
         match s.to_uppercase().as_str() {
             "AC" => Some(UfBrasil::AC),

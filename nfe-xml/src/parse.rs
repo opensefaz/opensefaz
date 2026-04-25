@@ -394,13 +394,11 @@ pub struct InfProt {
 }
 
 pub fn parse_nfe_xml(xml: &str) -> Result<NFe> {
-    serde_xml_rs::de::from_str(xml)
-        .map_err(|e| Error::Xml(format!("Falha ao parsear XML: {}", e)))
+    serde_xml_rs::de::from_str(xml).map_err(|e| Error::Xml(format!("Falha ao parsear XML: {}", e)))
 }
 
 pub fn parse_nfe_proc(xml: &str) -> Result<NfeProc> {
-    serde_xml_rs::de::from_str(xml)
-        .map_err(|e| Error::Xml(format!("Falha ao parsear XML: {}", e)))
+    serde_xml_rs::de::from_str(xml).map_err(|e| Error::Xml(format!("Falha ao parsear XML: {}", e)))
 }
 
 #[cfg(test)]

@@ -92,7 +92,7 @@ fn criar_cliente(args: &Cli) -> Result<NfeClient, Error> {
         tentar_novamente: true,
         max_tentativas: 3,
     };
-    
+
     let certificado = TransportCertificate::from_pem_file(certificado_path, senha)?;
 
     NfeClient::new(config, certificado)

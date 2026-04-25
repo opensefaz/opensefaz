@@ -108,8 +108,8 @@ pub fn calcular_digito_verificador(chave: &str) -> u8 {
     let mut peso_idx = 0;
 
     for digito in chave.chars().rev() {
-        let valor = digito.to_digit(10).unwrap() as u32;
-        soma += valor * pesos[peso_idx] as u32;
+        let valor = digito.to_digit(10).unwrap();
+        soma += valor * pesos[peso_idx];
         peso_idx = (peso_idx + 1) % 8;
     }
 
@@ -203,8 +203,22 @@ mod tests {
 
     #[test]
     fn test_calcular_digito_verificador() {
-        let chave = "4215089999999999999955001000000001123456789";
-        let dv = calcular_digito_verificador(chave);
+        let base = "4206049999999999999955001000000001112345678";
+        let dv = calcular_digito_verificador(base);
+        assert!(dv <= 9);
+    }
+
+    #[test]
+    fn test_calcular_digito_verificador_resto_zero() {
+        let base = "4206049999999999999955001000000001112345678";
+        let dv = calcular_digito_verificador(base);
+        assert_eq!(dv, 0, "DV deve ser 0 quando resto é 0");
+    }
+
+    #[test]
+    fn test_calcular_digito_verificador_resto_um() {
+        let base = "520604333009911002506550012000000007800267301"; // 43 chars
+        let dv = calcular_digito_verificador(base);
         assert!(dv <= 9);
     }
 
@@ -214,5 +228,72 @@ mod tests {
         let dv = calcular_digito_verificador(base);
         let chave = format!("{}{}", base, dv);
         assert!(validar_chave_acesso(&chave));
+    }
+
+    #[test]
+    fn test_gerar_chave_acesso_estrutura() {
+        let chave = gerar_chave_acesso("12345678000195", 42, 1, 123, 1, 12345678).unwrap();
+
+        assert_eq!(chave.len(), 44, "Chave deve ter 44 caracteres");
+        assert!(
+            chave.chars().all(|c| c.is_ascii_digit()),
+            "Chave deve ter apenas dígitos"
+        );
+
+        assert_eq!(&chave[0..2], "42", "cUF deve ter 2 dígitos");
+        assert_eq!(&chave[2..6], "2604", "AAMM deve ter 4 dígitos");
+        assert_eq!(&chave[6..20], "12345678000195", "CNPJ deve ter 14 dígitos");
+        assert_eq!(&chave[20..22], "55", "Modelo deve ser 55");
+        assert_eq!(&chave[22..25], "001", "Série deve ter 3 dígitos");
+        assert_eq!(&chave[25..34], "000000123", "Número deve ter 9 dígitos");
+        assert_eq!(&chave[34..35], "1", "tpEmis deve ter 1 dígito");
+        assert_eq!(&chave[35..43], "12345678", "cNF deve ter 8 dígitos");
+    }
+
+    #[test]
+    fn test_gerar_chave_acesso_validacao() {
+        let chave = gerar_chave_acesso("99999999999999", 35, 100, 999999999, 9, 99999999).unwrap();
+
+        assert_eq!(chave.len(), 44);
+        assert!(validar_chave_acesso(&chave));
+    }
+
+    #[test]
+    fn test_gerar_chave_acesso_cnpj_invalido() {
+        let result = gerar_chave_acesso("123456", 42, 1, 123, 1, 12345678);
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_validar_chave_acesso_44_digitos() {
+        let base = "4215089999999999999955001000000001123456789";
+        let dv = calcular_digito_verificador(base);
+        let chave = format!("{}{}", base, dv);
+        assert!(validar_chave_acesso(&chave));
+        assert!(
+            !validar_chave_acesso("123"),
+            "Deve falhar com menos de 44 dígitos"
+        );
+        assert!(
+            !validar_chave_acesso("12345678901234567890123456789012345678901234X"),
+            "Deve falhar com caracteres não numéricos"
+        );
+    }
+
+    #[test]
+    fn test_formatar_chave_acesso_44_digitos() {
+        let chave = "42150899999999999999550010000000011234567890";
+        let formatada = formatar_chave_acesso(chave);
+        assert_eq!(
+            formatada,
+            "42.1508.99999999999999.55.001.000000001.1234567890"
+        );
+    }
+
+    #[test]
+    fn test_dv_quando_resto_menor_que_dois() {
+        let base = "4206049999999999999955001000000001112345678";
+        let dv = calcular_digito_verificador(base);
+        assert_eq!(dv, 0, "DV deve ser 0 quando resto < 2");
     }
 }
